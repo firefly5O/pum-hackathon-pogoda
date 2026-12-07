@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PogodaKrakow.ViewModels"
+             x:Class="PogodaKrakow.Views.CoToZnaczyPage"
+             x:DataType="vm:CoToZnaczyViewModel"
+             Title="Co to znaczy">
+
+    <!-- [SZ] Sofiia: strona obowiązkowa. Układ ze slajdu:
+         DLA TEMPERATURY i DLA WIATRU, każdy kafelek:
+           duża wartość z jednostką
+           ProgressBar z zaznaczeniem progu
+           komunikat (1 linia)
+           rada (1-2 linie)
+           źródło (1 linia, mniejsza czcionka) -->
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="24">
+            <Label Text="Co to znaczy dla mieszkańca?"
+                   FontSize="24"
+                   FontAttributes="Bold" />
+            <!-- TODO [SZ]: kafelek Temperatura -->
+            <!-- TODO [SZ]: kafelek Wiatr -->
+            <Label Text="Progi według ostrzeżeń meteorologicznych IMGW."
+                   FontSize="12"
+                   TextColor="Gray" />
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

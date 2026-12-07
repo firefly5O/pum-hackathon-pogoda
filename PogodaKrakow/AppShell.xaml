@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="PogodaKrakow.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:PogodaKrakow.Views"
+    Shell.FlyoutBehavior="Disabled"
+    Title="Pogoda Kraków">
+
+    <TabBar>
+        <ShellContent Title="Pogoda teraz"
+                      ContentTemplate="{DataTemplate views:PogodaPage}"
+                      Route="PogodaPage" />
+        <ShellContent Title="Co to znaczy"
+                      ContentTemplate="{DataTemplate views:CoToZnaczyPage}"
+                      Route="CoToZnaczyPage" />
+        <ShellContent Title="Prognoza"
+                      ContentTemplate="{DataTemplate views:PrognozaPage}"
+                      Route="PrognozaPage" />
+        <ShellContent Title="O aplikacji"
+                      ContentTemplate="{DataTemplate views:OAplikacjiPage}"
+                      Route="OAplikacjiPage" />
+    </TabBar>
+
+</Shell>

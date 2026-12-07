@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PogodaKrakow.ViewModels"
+             x:Class="PogodaKrakow.Views.PrognozaPage"
+             x:DataType="vm:PrognozaViewModel"
+             Title="Prognoza">
+
+    <!-- [AZ] Andrii: strona prognozy na godziny.
+         CollectionView ItemsSource="{Binding Godziny}" z DataTemplate: Godzina + Temperatura. -->
+    <VerticalStackLayout Padding="24" Spacing="16">
+        <Label Text="Prognoza na godziny"
+               FontSize="24"
+               FontAttributes="Bold" />
+        <!-- TODO [AZ]: CollectionView ItemsSource="{Binding Godziny}" -->
+        <Label Text="(tu lista 24 wierszy: godzina i temperatura)"
+               FontSize="14"
+               TextColor="Gray" />
+    </VerticalStackLayout>
+
+</ContentPage>

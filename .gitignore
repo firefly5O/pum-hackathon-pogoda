@@ -1,0 +1,30 @@
+# MAUI / .NET
+bin/
+obj/
+*.user
+*.suo
+
+# IDE
+.vs/
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Packages
+*.nupkg
+packages/
+
+# MAUI build artifacts
+*.apk
+*.aab
+*.ipa
+*.app/
+
+# Nasze notatki i materialy (nie commitujemy)
+PLAN.md
+materials/
+.sz-stock/

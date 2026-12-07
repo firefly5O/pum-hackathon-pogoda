@@ -1,0 +1,40 @@
+using Microsoft.Extensions.Logging;
+using PogodaKrakow.Services;
+using PogodaKrakow.ViewModels;
+using PogodaKrakow.Views;
+
+namespace PogodaKrakow;
+
+public static class MauiProgram
+{
+    public static MauiApp CreateMauiApp()
+    {
+        var builder = MauiApp.CreateBuilder();
+        builder
+            .UseMauiApp<App>()
+            .ConfigureFonts(fonts =>
+            {
+                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
+                fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+            });
+
+        // Serwis danych (jeden HttpClient na całą aplikację).
+        builder.Services.AddSingleton<PogodaSerwis>();
+
+        // ViewModele i strony.
+        builder.Services.AddSingleton<PogodaViewModel>();
+        builder.Services.AddSingleton<CoToZnaczyViewModel>();
+        builder.Services.AddSingleton<PrognozaViewModel>();
+
+        builder.Services.AddSingleton<PogodaPage>();
+        builder.Services.AddSingleton<CoToZnaczyPage>();
+        builder.Services.AddSingleton<PrognozaPage>();
+        builder.Services.AddSingleton<OAplikacjiPage>();
+
+#if DEBUG
+        builder.Logging.AddDebug();
+#endif
+
+        return builder.Build();
+    }
+}
