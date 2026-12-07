@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net.Http.Json;
 using PogodaKrakow.Models;
 
@@ -12,15 +13,26 @@ public class PogodaSerwis
         Timeout = TimeSpan.FromSeconds(10),
     };
 
-    // Kraków: 50.06, 19.94. Jedno zapytanie bierze current + hourly na jeden dzień.
-    private const string Adres =
-        "v1/forecast?latitude=50.06&longitude=19.94" +
+    // Część zapytania wspólna dla każdej lokalizacji.
+    private const string Parametry =
         "&current=temperature_2m,wind_speed_10m,weather_code,precipitation,is_day" +
         "&hourly=temperature_2m" +
         "&forecast_days=1" +
         "&wind_speed_unit=ms" +            // m/s zamiast domyślnych km/h (progi IMGW są w m/s)
         "&timezone=Europe/Warsaw";
 
+    // Kraków: 50.06, 19.94. Jedno zapytanie bierze current + hourly na jeden dzień.
+    private const string Adres = "v1/forecast?latitude=50.06&longitude=19.94" + Parametry;
+
     public Task<OdpowiedzPogoda?> PobierzAsync() =>
         _http.GetFromJsonAsync<OdpowiedzPogoda>(Adres);
+
+    // [AZ] To samo zapytanie, ale dla podanych współrzędnych (najbliższe miejsce).
+    public Task<OdpowiedzPogoda?> PobierzAsync(double szerokosc, double dlugosc)
+    {
+        // InvariantCulture: na polskim telefonie 50.06 inaczej zamieni się w "50,06" i adres się zepsuje.
+        var lat = szerokosc.ToString("F4", CultureInfo.InvariantCulture);
+        var lon = dlugosc.ToString("F4", CultureInfo.InvariantCulture);
+        return _http.GetFromJsonAsync<OdpowiedzPogoda>($"v1/forecast?latitude={lat}&longitude={lon}{Parametry}");
+    }
 }

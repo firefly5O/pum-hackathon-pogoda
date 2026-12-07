@@ -6,19 +6,23 @@
              x:DataType="vm:PrognozaViewModel"
              Title="Prognoza">
 
-    <Grid Padding="24" RowSpacing="8" RowDefinitions="Auto,Auto,Auto,*">
+    <Grid Padding="24" RowSpacing="8" RowDefinitions="Auto,Auto,Auto,Auto,*">
         <Label Grid.Row="0"
                Text="Prognoza na godziny"
                FontSize="24"
                FontAttributes="Bold" />
-        <ActivityIndicator Grid.Row="1"
+        <Label Grid.Row="1"
+               Text="{Binding OpisLokalizacji}"
+               FontSize="13"
+               TextColor="Gray" />
+        <ActivityIndicator Grid.Row="2"
                            IsRunning="{Binding IsBusy}"
                            IsVisible="{Binding IsBusy}" />
-        <Label Grid.Row="2"
+        <Label Grid.Row="3"
                Text="{Binding Komunikat}"
                FontSize="14"
                TextColor="Gray" />
-        <CollectionView Grid.Row="3" ItemsSource="{Binding Godziny}">
+        <CollectionView Grid.Row="4" ItemsSource="{Binding Godziny}">
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="vm:WierszGodzinowy">
                     <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Padding="0,10,0,0">
