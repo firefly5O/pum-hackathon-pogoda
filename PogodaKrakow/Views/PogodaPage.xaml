@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
+<!-- Ekran "Pogoda teraz". Tylko wygląd: wszystkie dane i komendy pochodzą z PogodaViewModel. -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:PogodaKrakow.ViewModels"
@@ -6,17 +7,50 @@
              x:DataType="vm:PogodaViewModel"
              Title="Pogoda teraz">
 
-    <!-- [DS] Dmytro: tu idzie właściwy ekran.
-         Etykiety na temperaturę, wiatr, czas. ActivityIndicator na czas pobierania.
-         Przycisk „Odśwież" woła OdswiezCommand. OnAppearing → OdswiezCommand.Execute. -->
-    <VerticalStackLayout Padding="24" Spacing="16">
-        <Label Text="Pogoda Kraków"
-               FontSize="28"
-               HorizontalOptions="Center" />
-        <Label Text="(tu dane z API)"
-               FontSize="18"
-               TextColor="Gray"
-               HorizontalOptions="Center" />
-    </VerticalStackLayout>
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="16">
 
+            <Label Text="Kraków"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center" />
+
+            <!-- Na razie kod WMO; ikonę doda konwerter KodPogodyNaIkone (Sofia, część B) -->
+            <Label Text="{Binding KodPogody, StringFormat='Kod pogody: {0}'}"
+                   FontSize="16"
+                   HorizontalOptions="Center" />
+
+            <!-- Temperatura: duża liczba -->
+            <Label Text="{Binding TemperaturaTekst}"
+                   FontSize="64"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center" />
+
+            <!-- Wiatr -->
+            <Label Text="{Binding WiatrTekst, StringFormat='Wiatr: {0}'}"
+                   FontSize="22"
+                   HorizontalOptions="Center" />
+
+            <Label Text="{Binding OpadyTekst}"
+                   FontSize="18"
+                   HorizontalOptions="Center" />
+
+            <Label Text="{Binding CzasPomiaru}"
+                   FontSize="14"
+                   TextColor="Gray"
+                   HorizontalOptions="Center" />
+
+            <!-- Kręciołek widoczny tylko podczas pobierania -->
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               HorizontalOptions="Center" />
+
+            <!-- Przycisk sam się wyłącza, gdy CanExecute = false (IsBusy) -->
+            <Button Text="Odśwież"
+                    Command="{Binding OdswiezCommand}"
+                    HorizontalOptions="Center"
+                    WidthRequest="200" />
+
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>
