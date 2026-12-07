@@ -46,7 +46,7 @@ public partial class PogodaViewModel : ObservableObject
         {
             OdpowiedzPogoda? dane = await _serwis.PobierzAsync();
 
-            if (dane?.Current is not null)
+            if (dane?.Teraz is not null)
             {
                 UstawDane(dane);
             }
@@ -59,19 +59,17 @@ public partial class PogodaViewModel : ObservableObject
 
     private void UstawDane(OdpowiedzPogoda dane)
     {
-        var teraz = dane.Current;
+        var teraz = dane.Teraz;
 
-        // "0.0" formatuje wg kultury telefonu (w Polsce z przecinkiem: 3,5)
-        TemperaturaTekst = $"{teraz.Temperature2m:0.0} °C";
-        WiatrTekst = $"{teraz.WindSpeed10m:0.0} m/s";
-        OpadyTekst = teraz.Precipitation is double opady
+        TemperaturaTekst = $"{teraz.Temperatura:0.0} °C";
+        WiatrTekst = $"{teraz.Wiatr:0.0} m/s";
+        OpadyTekst = teraz.Opady is double opady
             ? $"Opady: {opady:0.0} mm"
             : "Opady: brak danych";
-        KodPogody = teraz.WeatherCode;
+        KodPogody = teraz.KodPogody;
 
-        // API zwraca czas w formacie ISO, np. "2026-12-07T09:45"
-        CzasPomiaru = DateTime.TryParse(teraz.Time, CultureInfo.InvariantCulture, DateTimeStyles.None, out var czas)
+        CzasPomiaru = DateTime.TryParse(teraz.Czas, CultureInfo.InvariantCulture, DateTimeStyles.None, out var czas)
             ? $"Pomiar z godziny {czas:HH:mm}"
-            : $"Pomiar: {teraz.Time}";
+            : $"Pomiar: {teraz.Czas}";
     }
 }
