@@ -4,15 +4,50 @@
              x:Class="PogodaKrakow.Views.OAplikacjiPage"
              Title="O aplikacji">
 
-    <!-- [AZ] TODO: opis aplikacji, skład zespołu (my troje + numery albumów),
-         API (Open-Meteo), źródła progów (IMGW), licencje użytych bibliotek. -->
-    <VerticalStackLayout Padding="24" Spacing="12">
-        <Label Text="O aplikacji"
-               FontSize="24"
-               FontAttributes="Bold" />
-        <Label Text="(tu krótki opis zespołu, API i źródeł)"
-               FontSize="14"
-               TextColor="Gray" />
-    </VerticalStackLayout>
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="10">
+
+            <Label Text="O aplikacji"
+                   FontSize="24"
+                   FontAttributes="Bold" />
+            <Label Text="Pogoda Kraków pokazuje aktualną pogodę w Krakowie i tłumaczy ją mieszkańcowi: jak się ubrać i czy wychodzić teraz."
+                   FontSize="14" />
+
+            <Label Text="Zespół"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   Margin="0,14,0,0" />
+            <Label Text="Sofiia Zhmud · 177911" FontSize="14" />
+            <Label Text="Dmytro Sereda · 180033" FontSize="14" />
+            <Label Text="Andrii Zadorozhniuk · 177946" FontSize="14" />
+            <Label Text="Projekt na przedmiot „Programowanie urządzeń mobilnych w C#”, UKEN 2026/27."
+                   FontSize="12"
+                   TextColor="Gray" />
+
+            <Label Text="Dane pogodowe"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   Margin="0,14,0,0" />
+            <Label Text="Open-Meteo Forecast API (open-meteo.com), bez klucza. Dane na licencji CC BY 4.0."
+                   FontSize="14" />
+
+            <Label Text="Progi w „Co to znaczy”"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   Margin="0,14,0,0" />
+            <Label Text="Progi temperatury i wiatru według ostrzeżeń meteorologicznych IMGW (Instytut Meteorologii i Gospodarki Wodnej)."
+                   FontSize="14" />
+
+            <Label Text="Użyte biblioteki i licencje"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   Margin="0,14,0,0" />
+            <Label Text="• .NET MAUI — licencja MIT" FontSize="14" />
+            <Label Text="• CommunityToolkit.Mvvm — licencja MIT" FontSize="14" />
+            <Label Text="• Microsoft.Extensions.Logging.Debug — licencja MIT" FontSize="14" />
+            <Label Text="• Czcionka Open Sans — licencja Apache 2.0" FontSize="14" />
+
+        </VerticalStackLayout>
+    </ScrollView>
 
 </ContentPage>
