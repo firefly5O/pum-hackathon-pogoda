@@ -6,16 +6,35 @@
              x:DataType="vm:PrognozaViewModel"
              Title="Prognoza">
 
-    <!-- [AZ] Andrii: strona prognozy na godziny.
-         CollectionView ItemsSource="{Binding Godziny}" z DataTemplate: Godzina + Temperatura. -->
-    <VerticalStackLayout Padding="24" Spacing="16">
-        <Label Text="Prognoza na godziny"
+    <Grid Padding="24" RowSpacing="8" RowDefinitions="Auto,Auto,Auto,*">
+        <Label Grid.Row="0"
+               Text="Prognoza na godziny"
                FontSize="24"
                FontAttributes="Bold" />
-        <!-- TODO [AZ]: CollectionView ItemsSource="{Binding Godziny}" -->
-        <Label Text="(tu lista 24 wierszy: godzina i temperatura)"
+        <ActivityIndicator Grid.Row="1"
+                           IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}" />
+        <Label Grid.Row="2"
+               Text="{Binding Komunikat}"
                FontSize="14"
                TextColor="Gray" />
-    </VerticalStackLayout>
+        <CollectionView Grid.Row="3" ItemsSource="{Binding Godziny}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:WierszGodzinowy">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Padding="0,10,0,0">
+                        <Label Text="{Binding Godzina}" FontSize="18" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Temperatura, StringFormat='{0:0.#} °C'}"
+                               FontSize="18"
+                               FontAttributes="Bold" />
+                        <BoxView Grid.Row="1" Grid.ColumnSpan="2"
+                                 HeightRequest="1"
+                                 Color="LightGray"
+                                 Margin="0,10,0,0" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
 
 </ContentPage>

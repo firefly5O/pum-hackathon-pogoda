@@ -3,9 +3,10 @@ using PogodaKrakow.Services;
 
 namespace PogodaKrakow.ViewModels;
 
-// [AZ] Andrii: ViewModel strony „Prognoza na godziny".
-// Sklejasz dwa listy z odpowiedzi: hourly.time[i] + hourly.temperature_2m[i]
-// → jedno List<WierszGodzinowy> dla CollectionView.
+// Jeden wiersz listy: godzina + temperatura.
+public record WierszGodzinowy(string Godzina, double Temperatura);
+
+// [AZ] ViewModel strony „Prognoza na godziny".
 public partial class PrognozaViewModel : ObservableObject
 {
     private readonly PogodaSerwis _serwis;
@@ -15,7 +16,12 @@ public partial class PrognozaViewModel : ObservableObject
         _serwis = serwis;
     }
 
-    // TODO [AZ]: public record WierszGodzinowy(string Godzina, double Temperatura);
-    // TODO [AZ]: [ObservableProperty] List<WierszGodzinowy> _godziny = new();
-    // TODO [AZ]: metoda Zaladuj() woła _serwis.PobierzAsync() i zip-uje listy.
+    [ObservableProperty]
+    private List<WierszGodzinowy> _godziny = new();
+
+    [ObservableProperty]
+    private bool _isBusy;
+
+    [ObservableProperty]
+    private string _komunikat = string.Empty;
 }
