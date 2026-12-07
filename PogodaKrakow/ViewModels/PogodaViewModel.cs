@@ -8,13 +8,14 @@ namespace PogodaKrakow.ViewModels;
 
 public partial class PogodaViewModel : ObservableObject
 {
-    // Serwis Sofii – wstrzykiwany przez DI (AddSingleton<PogodaSerwis> w MauiProgram)
     private readonly PogodaSerwis _serwis;
 
     public PogodaViewModel(PogodaSerwis serwis)
     {
         _serwis = serwis;
     }
+
+    public event EventHandler<string>? BladWystapil;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(OdswiezCommand))]
@@ -41,15 +42,43 @@ public partial class PogodaViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(MozeOdswiezyc))]
     private async Task OdswiezAsync()
     {
+        if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
+        {
+            ZglosBlad("Brak połączenia z internetem. Włącz Wi-Fi lub dane komórkowe i spróbuj ponownie.");
+            return;
+        }
+
         IsBusy = true;
         try
         {
             OdpowiedzPogoda? dane = await _serwis.PobierzAsync();
 
-            if (dane?.Teraz is not null)
+            if (dane?.Teraz is null)
             {
-                UstawDane(dane);
+                ZglosBlad("Serwer pogody zwrócił puste dane. Spróbuj ponownie za chwilę.");
+                return;
             }
+
+            UstawDane(dane);
+        }
+        catch (TaskCanceledException)
+        {
+            ZglosBlad("Serwer pogody nie odpowiada (przekroczono czas oczekiwania). Spróbuj ponownie za chwilę.");
+        }
+        catch (HttpRequestException ex)
+        {
+            if (ex.StatusCode is not null)
+            {
+                ZglosBlad($"Serwer pogody zwrócił błąd ({(int)ex.StatusCode}). Spróbuj ponownie później.");
+            }
+            else
+            {
+                ZglosBlad("Nie udało się połączyć z serwerem pogody. Sprawdź połączenie z internetem.");
+            }
+        }
+        catch (Exception)
+        {
+            ZglosBlad("Wystąpił nieoczekiwany błąd podczas pobierania pogody.");
         }
         finally
         {
@@ -57,6 +86,7 @@ public partial class PogodaViewModel : ObservableObject
         }
     }
 
+    
     private void UstawDane(OdpowiedzPogoda dane)
     {
         var teraz = dane.Teraz;
@@ -71,5 +101,10 @@ public partial class PogodaViewModel : ObservableObject
         CzasPomiaru = DateTime.TryParse(teraz.Czas, CultureInfo.InvariantCulture, DateTimeStyles.None, out var czas)
             ? $"Pomiar z godziny {czas:HH:mm}"
             : $"Pomiar: {teraz.Czas}";
+    }
+
+    private void ZglosBlad(string komunikat)
+    {
+        BladWystapil?.Invoke(this, komunikat);
     }
 }
