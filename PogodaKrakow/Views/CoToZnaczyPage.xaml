@@ -14,15 +14,32 @@
            rada (1-2 linie)
            źródło (1 linia, mniejsza czcionka) -->
     <ScrollView>
-        <VerticalStackLayout Padding="24" Spacing="24">
+        <VerticalStackLayout Padding="20,24" Spacing="16">
+
             <Label Text="Co to znaczy dla mieszkańca?"
-                   FontSize="24"
-                   FontAttributes="Bold" />
-            <!-- TODO [SZ]: kafelek Temperatura -->
-            <!-- TODO [SZ]: kafelek Wiatr -->
+                   Style="{StaticResource TytulStrony}" />
+
+            <!-- Kafelek: TEMPERATURA (treść i dane — TODO [SZ]) -->
+            <Border Style="{StaticResource Karta}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Temperatura" Style="{StaticResource EtykietaDanej}"
+                           HorizontalOptions="Start" />
+                    <!-- TODO [SZ]: duża wartość, ProgressBar z progiem, komunikat, rada -->
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Kafelek: WIATR (treść i dane — TODO [SZ]) -->
+            <Border Style="{StaticResource Karta}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Wiatr" Style="{StaticResource EtykietaDanej}"
+                           HorizontalOptions="Start" />
+                    <!-- TODO [SZ]: duża wartość, ProgressBar z progiem, komunikat, rada -->
+                </VerticalStackLayout>
+            </Border>
+
             <Label Text="Progi według ostrzeżeń meteorologicznych IMGW."
-                   FontSize="12"
-                   TextColor="Gray" />
+                   Style="{StaticResource Podpis}" />
+
         </VerticalStackLayout>
     </ScrollView>
 

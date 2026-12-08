@@ -6,39 +6,46 @@
              x:DataType="vm:PrognozaViewModel"
              Title="Prognoza">
 
-    <Grid Padding="24" RowSpacing="8" RowDefinitions="Auto,Auto,Auto,Auto,*">
+    <Grid Padding="20,24" RowSpacing="10" RowDefinitions="Auto,Auto,Auto,Auto,*">
+
         <Label Grid.Row="0"
                Text="Prognoza na godziny"
-               FontSize="24"
-               FontAttributes="Bold" />
+               Style="{StaticResource TytulStrony}" />
+
         <Label Grid.Row="1"
                Text="{Binding OpisLokalizacji}"
-               FontSize="13"
-               TextColor="Gray" />
+               Style="{StaticResource Podpis}" />
+
         <ActivityIndicator Grid.Row="2"
                            IsRunning="{Binding IsBusy}"
-                           IsVisible="{Binding IsBusy}" />
+                           IsVisible="{Binding IsBusy}"
+                           HorizontalOptions="Start" />
+
         <Label Grid.Row="3"
                Text="{Binding Komunikat}"
-               FontSize="14"
-               TextColor="Gray" />
-        <CollectionView Grid.Row="4" ItemsSource="{Binding Godziny}">
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="vm:WierszGodzinowy">
-                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Padding="0,10,0,0">
-                        <Label Text="{Binding Godzina}" FontSize="18" />
-                        <Label Grid.Column="1"
-                               Text="{Binding Temperatura, StringFormat='{0:0.#} °C'}"
-                               FontSize="18"
-                               FontAttributes="Bold" />
-                        <BoxView Grid.Row="1" Grid.ColumnSpan="2"
-                                 HeightRequest="1"
-                                 Color="LightGray"
-                                 Margin="0,10,0,0" />
-                    </Grid>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
+               Style="{StaticResource Podpis}" />
+
+        <!-- Lista godzin w jednej białej karcie -->
+        <Border Grid.Row="4" Style="{StaticResource Karta}" Padding="20,8">
+            <CollectionView ItemsSource="{Binding Godziny}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:WierszGodzinowy">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Padding="0,12,0,0">
+                            <Label Text="{Binding Godzina}"
+                                   FontSize="17"
+                                   VerticalOptions="Center" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding Temperatura, StringFormat='{0:0.#} °C'}"
+                                   FontSize="17"
+                                   FontAttributes="Bold" />
+                            <BoxView Grid.Row="1" Grid.ColumnSpan="2"
+                                     Style="{StaticResource Linia}"
+                                     Margin="0,12,0,0" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Border>
     </Grid>
 
 </ContentPage>

@@ -26,10 +26,14 @@ Projekt na przedmiot *Programowanie urządzeń mobilnych w C#*, UKEN 2026/27, ha
 
 - .NET 9 MAUI (Android, Mac Catalyst, Windows).
 - MVVM: `CommunityToolkit.Mvvm` (licencja MIT).
+- Ikony zakładek: font Material Icons od Google (licencja Apache 2.0).
 
 ## AI
 
-
+Przy projekcie pomagały modele Claude (Anthropic) i ChatGPT (OpenAI):
+pomoc w planowaniu podziału zadań, przygotowaniu szkieletu projektu
+i konfiguracji, fragmenty kodu C#/XAML, podpowiedzi przy debugowaniu.
+Każdy fragment był rozumiany i przyjmowany przez autora commita.
 
 ## Uruchomienie
 

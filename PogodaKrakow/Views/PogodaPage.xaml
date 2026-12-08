@@ -8,48 +8,72 @@
              Title="Pogoda teraz">
 
     <ScrollView>
-        <VerticalStackLayout Padding="24" Spacing="16">
+        <VerticalStackLayout Padding="20,24" Spacing="16">
 
-            <Label Text="Kraków"
-                   FontSize="28"
-                   FontAttributes="Bold"
+            <!-- Karta główna: miasto, temperatura, godzina pomiaru -->
+            <Border Style="{StaticResource Karta}">
+                <VerticalStackLayout Spacing="2">
+
+                    <Label Text="Kraków" Style="{StaticResource NazwaMiasta}" />
+
+                    <!-- Temperatura: duża liczba -->
+                    <Label Text="{Binding TemperaturaTekst}"
+                           Style="{StaticResource DuzaWartosc}" />
+
+                    <!-- Na razie kod WMO; ikonę doda konwerter KodPogodyNaIkone (Andrii, część B) -->
+                    <Label Text="{Binding KodPogody, StringFormat='Kod pogody WMO: {0}'}"
+                           Style="{StaticResource Podpis}"
+                           HorizontalOptions="Center" />
+
+                    <Label Text="{Binding CzasPomiaru}"
+                           Style="{StaticResource Podpis}"
+                           HorizontalOptions="Center"
+                           Margin="0,6,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Karta z pozostałymi danymi: wiatr i opady obok siebie -->
+            <Border Style="{StaticResource Karta}">
+                <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="12">
+
+                    <VerticalStackLayout Grid.Column="0" Spacing="4" VerticalOptions="Center">
+                        <Label Text="Wiatr" Style="{StaticResource EtykietaDanej}" />
+                        <Label Text="{Binding WiatrTekst}" Style="{StaticResource WartoscDanej}" />
+                    </VerticalStackLayout>
+
+                    <BoxView Grid.Column="1"
+                             WidthRequest="1"
+                             HeightRequest="40"
+                             Style="{StaticResource Linia}" />
+
+                    <!-- OpadyTekst zawiera już własny podpis ("Opady: ..."), dlatego bez etykiety -->
+                    <VerticalStackLayout Grid.Column="2" Spacing="4" VerticalOptions="Center">
+                        <Label Text="{Binding OpadyTekst}"
+                               Style="{StaticResource WartoscDanej}"
+                               FontSize="16" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Kręciołek nad przyciskiem, jak wcześniej. Ma stałą wysokość, więc przycisk
+                 nie podskakuje, gdy zaczyna się pobieranie. -->
+            <VerticalStackLayout Spacing="6">
+
+                <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                   HeightRequest="24"
+                                   HorizontalOptions="Center" />
+
+                <!-- Przycisk sam się wyłącza, gdy CanExecute = false (IsBusy) -->
+                <Button Text="Odśwież"
+                        Command="{Binding OdswiezCommand}"
+                        Style="{StaticResource PrzyciskGlowny}"
+                        HorizontalOptions="Center"
+                        WidthRequest="220" />
+            </VerticalStackLayout>
+
+            <Label Text="Dane: Open-Meteo. Pomiar dla centrum Krakowa."
+                   Style="{StaticResource Podpis}"
                    HorizontalOptions="Center" />
-
-            <!-- Na razie kod WMO; ikonę doda konwerter KodPogodyNaIkone (Sofia, część B) -->
-            <Label Text="{Binding KodPogody, StringFormat='Kod pogody: {0}'}"
-                   FontSize="16"
-                   HorizontalOptions="Center" />
-
-            <!-- Temperatura: duża liczba -->
-            <Label Text="{Binding TemperaturaTekst}"
-                   FontSize="64"
-                   FontAttributes="Bold"
-                   HorizontalOptions="Center" />
-
-            <!-- Wiatr -->
-            <Label Text="{Binding WiatrTekst, StringFormat='Wiatr: {0}'}"
-                   FontSize="22"
-                   HorizontalOptions="Center" />
-
-            <Label Text="{Binding OpadyTekst}"
-                   FontSize="18"
-                   HorizontalOptions="Center" />
-
-            <Label Text="{Binding CzasPomiaru}"
-                   FontSize="14"
-                   TextColor="Gray"
-                   HorizontalOptions="Center" />
-
-            <!-- Kręciołek widoczny tylko podczas pobierania -->
-            <ActivityIndicator IsRunning="{Binding IsBusy}"
-                               IsVisible="{Binding IsBusy}"
-                               HorizontalOptions="Center" />
-
-            <!-- Przycisk sam się wyłącza, gdy CanExecute = false (IsBusy) -->
-            <Button Text="Odśwież"
-                    Command="{Binding OdswiezCommand}"
-                    HorizontalOptions="Center"
-                    WidthRequest="200" />
 
         </VerticalStackLayout>
     </ScrollView>

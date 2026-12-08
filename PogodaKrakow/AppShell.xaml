@@ -7,19 +7,39 @@
     Shell.FlyoutBehavior="Disabled"
     Title="Pogoda Kraków">
 
+    <!-- Ikony zakładek: Material Icons (font). Kolor nadaje sam TabBar (zaznaczona/niezaznaczona). -->
     <TabBar>
-        <ShellContent Title="Pogoda teraz"
+        <ShellContent Title="Teraz"
                       ContentTemplate="{DataTemplate views:PogodaPage}"
-                      Route="PogodaPage" />
+                      Route="PogodaPage">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="&#xe430;" />
+            </ShellContent.Icon>
+        </ShellContent>
+
         <ShellContent Title="Co to znaczy"
                       ContentTemplate="{DataTemplate views:CoToZnaczyPage}"
-                      Route="CoToZnaczyPage" />
+                      Route="CoToZnaczyPage">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="&#xe8fd;" />
+            </ShellContent.Icon>
+        </ShellContent>
+
         <ShellContent Title="Prognoza"
                       ContentTemplate="{DataTemplate views:PrognozaPage}"
-                      Route="PrognozaPage" />
+                      Route="PrognozaPage">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="&#xe8b5;" />
+            </ShellContent.Icon>
+        </ShellContent>
+
         <ShellContent Title="O aplikacji"
                       ContentTemplate="{DataTemplate views:OAplikacjiPage}"
-                      Route="OAplikacjiPage" />
+                      Route="OAplikacjiPage">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="&#xe88f;" />
+            </ShellContent.Icon>
+        </ShellContent>
     </TabBar>
 
 </Shell>
