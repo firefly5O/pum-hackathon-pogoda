@@ -8,6 +8,12 @@ namespace PogodaKrakow.ViewModels;
 
 public partial class PogodaViewModel : ObservableObject
 {
+    // Kolory progów – te same odcienie co ProgSpokojnie/ProgUwaga/ProgAlarm w Colors.xaml,
+    // żeby ekran pasował do strony "Co to znaczy"
+    private static readonly Color KolorZielony = Color.FromArgb("#2E7D5B");
+    private static readonly Color KolorZolty = Color.FromArgb("#E8A33D");
+    private static readonly Color KolorCzerwony = Color.FromArgb("#C2452D");
+
     private readonly PogodaSerwis _serwis;
 
     // [SZ] Część B „Ostatni wynik bez sieci": pamięć ostatniego udanego pomiaru.
@@ -46,6 +52,13 @@ public partial class PogodaViewModel : ObservableObject
 
     [ObservableProperty]
     private string stareDaneTekst = string.Empty;
+
+    // Kolor wartości wg progów IMGW. Szary, dopóki nie ma danych ("--")
+    [ObservableProperty]
+    private Color kolorTemperatury = Colors.Gray;
+
+    [ObservableProperty]
+    private Color kolorWiatru = Colors.Gray;
 
     // nie da się odświeżyć, gdy trwa pobieranie
     private bool MozeOdswiezyc() => !IsBusy;
@@ -122,6 +135,34 @@ public partial class PogodaViewModel : ObservableObject
         CzasPomiaru = DateTime.TryParse(teraz.Czas, CultureInfo.InvariantCulture, DateTimeStyles.None, out var czas)
             ? $"Pomiar z godziny {czas:HH:mm}"
             : $"Pomiar: {teraz.Czas}";
+
+        KolorTemperatury = KolorDlaTemperatury(teraz.Temperatura);
+        KolorWiatru = KolorDlaWiatru(teraz.Wiatr);
+    }
+
+    // Temperatura wg progów IMGW: zielony 0..25 °C, żółty -10..0 i 25..30,
+    // czerwony poniżej -10 i od 30 °C. public static – łatwo napisać test.
+    public static Color KolorDlaTemperatury(double stopnie)
+    {
+        if (stopnie < -10 || stopnie >= 30)
+            return KolorCzerwony;
+
+        if (stopnie < 0 || stopnie >= 25)
+            return KolorZolty;
+
+        return KolorZielony;
+    }
+
+    // Wiatr w m/s (API ma wind_speed_unit=ms): zielony < 10, żółty 10..17, czerwony od 17
+    public static Color KolorDlaWiatru(double metryNaSekunde)
+    {
+        if (metryNaSekunde >= 17)
+            return KolorCzerwony;
+
+        if (metryNaSekunde >= 10)
+            return KolorZolty;
+
+        return KolorZielony;
     }
 
     // [SZ] Ostatni udany pomiar z Preferences. Zwraca false, gdy nic nie zapisano.
