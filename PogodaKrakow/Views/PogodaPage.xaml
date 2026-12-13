@@ -3,9 +3,15 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:PogodaKrakow.ViewModels"
+             xmlns:conv="clr-namespace:PogodaKrakow.Converters"
              x:Class="PogodaKrakow.Views.PogodaPage"
              x:DataType="vm:PogodaViewModel"
              Title="Pogoda teraz">
+
+    <!-- Konwerter kodu WMO na opis słowny, dostępny tylko na tej stronie -->
+    <ContentPage.Resources>
+        <conv:KodPogodyNaOpis x:Key="KodPogodyNaOpis" />
+    </ContentPage.Resources>
 
     <!-- RefreshView: pociągnięcie w dół wywołuje tę samą komendę co przycisk.
          Gdy trwa pobieranie (CanExecute = false), RefreshView nie startuje drugiego zapytania. -->
@@ -36,8 +42,9 @@
                                TextColor="{Binding KolorTemperatury}"
                                Style="{StaticResource DuzaWartosc}" />
 
-                        <!-- Na razie kod WMO; ikonę doda konwerter KodPogodyNaIkone (Andrii, część B) -->
-                        <Label Text="{Binding KodPogody, StringFormat='Kod pogody WMO: {0}'}"
+                        <!-- Opis pogody słowami (konwerter KodPogodyNaOpis).
+                             Ikonę doda osobnym Labelem konwerter KodPogodyNaIkone (Andrii, część B) -->
+                        <Label Text="{Binding KodPogody, Converter={StaticResource KodPogodyNaOpis}}"
                                Style="{StaticResource Podpis}"
                                HorizontalOptions="Center" />
 

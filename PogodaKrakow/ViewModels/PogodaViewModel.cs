@@ -48,8 +48,9 @@ public partial class PogodaViewModel : ObservableObject
     [ObservableProperty]
     private string czasPomiaru = "";
 
+    // null, dopóki nie ma danych – inaczej 0 dałoby fałszywe "Bezchmurnie" przed pobraniem
     [ObservableProperty]
-    private int kodPogody;
+    private int? kodPogody;
 
     // [SZ] Widoczne tylko wtedy, gdy pokazujemy zapis z pamięci, a nie świeże dane.
     [ObservableProperty]
