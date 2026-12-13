@@ -10,9 +10,13 @@ public partial class PogodaViewModel : ObservableObject
 {
     private readonly PogodaSerwis _serwis;
 
-    public PogodaViewModel(PogodaSerwis serwis)
+    // [SZ] Część B „Ostatni wynik bez sieci": pamięć ostatniego udanego pomiaru.
+    private readonly PamiecPogody _pamiec;
+
+    public PogodaViewModel(PogodaSerwis serwis, PamiecPogody pamiec)
     {
         _serwis = serwis;
+        _pamiec = pamiec;
     }
 
     public event EventHandler<string>? BladWystapil;
@@ -36,6 +40,13 @@ public partial class PogodaViewModel : ObservableObject
     [ObservableProperty]
     private int kodPogody;
 
+    // [SZ] Widoczne tylko wtedy, gdy pokazujemy zapis z pamięci, a nie świeże dane.
+    [ObservableProperty]
+    private bool stareDane;
+
+    [ObservableProperty]
+    private string stareDaneTekst = string.Empty;
+
     // nie da się odświeżyć, gdy trwa pobieranie
     private bool MozeOdswiezyc() => !IsBusy;
 
@@ -44,7 +55,12 @@ public partial class PogodaViewModel : ObservableObject
     {
         if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
         {
-            ZglosBlad("Brak połączenia z internetem. Włącz Wi-Fi lub dane komórkowe i spróbuj ponownie.");
+            // [SZ] Zamiast pustego ekranu pokazujemy ostatni zapisany pomiar.
+            if (!PokazZapamietane())
+            {
+                ZglosBlad("Brak połączenia z internetem. Włącz Wi-Fi lub dane komórkowe i spróbuj ponownie.");
+            }
+
             return;
         }
 
@@ -60,13 +76,18 @@ public partial class PogodaViewModel : ObservableObject
             }
 
             UstawDane(dane);
+            StareDane = false;
+            StareDaneTekst = string.Empty;
         }
         catch (TaskCanceledException)
         {
+            PokazZapamietane();
             ZglosBlad("Serwer pogody nie odpowiada (przekroczono czas oczekiwania). Spróbuj ponownie za chwilę.");
         }
         catch (HttpRequestException ex)
         {
+            PokazZapamietane();
+
             if (ex.StatusCode is not null)
             {
                 ZglosBlad($"Serwer pogody zwrócił błąd ({(int)ex.StatusCode}). Spróbuj ponownie później.");
@@ -101,6 +122,22 @@ public partial class PogodaViewModel : ObservableObject
         CzasPomiaru = DateTime.TryParse(teraz.Czas, CultureInfo.InvariantCulture, DateTimeStyles.None, out var czas)
             ? $"Pomiar z godziny {czas:HH:mm}"
             : $"Pomiar: {teraz.Czas}";
+    }
+
+    // [SZ] Ostatni udany pomiar z Preferences. Zwraca false, gdy nic nie zapisano.
+    private bool PokazZapamietane()
+    {
+        var zapis = _pamiec.Odczytaj();
+        if (zapis is null)
+        {
+            return false;
+        }
+
+        UstawDane(new OdpowiedzPogoda(zapis.Dane, null));
+        StareDane = true;
+        StareDaneTekst = zapis.Opis;
+
+        return true;
     }
 
     private void ZglosBlad(string komunikat)

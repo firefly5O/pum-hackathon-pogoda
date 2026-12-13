@@ -13,10 +13,12 @@ namespace PogodaKrakow.ViewModels;
 public partial class CoToZnaczyViewModel : ObservableObject
 {
     private readonly PogodaSerwis _serwis;
+    private readonly PamiecPogody _pamiec;
 
-    public CoToZnaczyViewModel(PogodaSerwis serwis)
+    public CoToZnaczyViewModel(PogodaSerwis serwis, PamiecPogody pamiec)
     {
         _serwis = serwis;
+        _pamiec = pamiec;
     }
 
     public event EventHandler<string>? BladWystapil;
@@ -36,6 +38,13 @@ public partial class CoToZnaczyViewModel : ObservableObject
     // Czy w ogóle mamy co pokazać (przed pierwszym pobraniem - nie).
     [ObservableProperty]
     private bool saDane;
+
+    // Pasek „dane sprzed chwili, bez sieci".
+    [ObservableProperty]
+    private bool stareDane;
+
+    [ObservableProperty]
+    private string stareDaneTekst = string.Empty;
 
     [ObservableProperty]
     private string temperaturaTekst = "--";
@@ -82,7 +91,12 @@ public partial class CoToZnaczyViewModel : ObservableObject
         // Bez internetu nie ma sensu pytać serwera - pokazuję ostatni zapamiętany wynik.
         if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
         {
-            BladWystapil?.Invoke(this, "Brak połączenia z internetem.");
+            if (!PokazZapamietane())
+            {
+                BladWystapil?.Invoke(this,
+                    "Brak połączenia z internetem, a aplikacja nie ma jeszcze zapisanych danych.");
+            }
+
             return;
         }
 
@@ -93,25 +107,52 @@ public partial class CoToZnaczyViewModel : ObservableObject
 
             if (dane?.Teraz is null)
             {
-                BladWystapil?.Invoke(this, "Serwer pogody zwrócił puste dane. Spróbuj ponownie za chwilę.");
+                if (!PokazZapamietane())
+                {
+                    BladWystapil?.Invoke(this, "Serwer pogody zwrócił puste dane. Spróbuj ponownie za chwilę.");
+                }
 
                 return;
             }
 
             UstawDane(dane.Teraz);
+            StareDane = false;
+            StareDaneTekst = string.Empty;
         }
         catch (TaskCanceledException)
         {
-            BladWystapil?.Invoke(this, "Serwer pogody nie odpowiada. Spróbuj ponownie za chwilę.");
+            if (!PokazZapamietane())
+            {
+                BladWystapil?.Invoke(this, "Serwer pogody nie odpowiada. Spróbuj ponownie za chwilę.");
+            }
         }
         catch (HttpRequestException)
         {
-            BladWystapil?.Invoke(this, "Nie udało się połączyć z serwerem pogody.");
+            if (!PokazZapamietane())
+            {
+                BladWystapil?.Invoke(this, "Nie udało się połączyć z serwerem pogody.");
+            }
         }
         finally
         {
             IsBusy = false;
         }
+    }
+
+    // Ostatni udany wynik z Preferences. Zwraca false, gdy nic nie zapisano.
+    private bool PokazZapamietane()
+    {
+        var zapis = _pamiec.Odczytaj();
+        if (zapis is null)
+        {
+            return false;
+        }
+
+        UstawDane(zapis.Dane);
+        StareDane = true;
+        StareDaneTekst = zapis.Opis;
+
+        return true;
     }
 
     private void UstawDane(PogodaTeraz teraz)

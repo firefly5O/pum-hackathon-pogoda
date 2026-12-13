@@ -17,6 +17,13 @@
             <Label Text="Co to znaczy dla mieszkańca?"
                    Style="{StaticResource TytulStrony}" />
 
+            <!-- Pasek pokazywany tylko wtedy, gdy dane pochodzą z pamięci, a nie z sieci -->
+            <Border Style="{StaticResource KartaInfo}"
+                    IsVisible="{Binding StareDane}">
+                <Label Text="{Binding StareDaneTekst}"
+                       Style="{StaticResource TekstInfo}" />
+            </Border>
+
             <!-- Kafelek: TEMPERATURA -->
             <Border Style="{StaticResource Karta}" IsVisible="{Binding SaDane}">
                 <VerticalStackLayout Spacing="6">

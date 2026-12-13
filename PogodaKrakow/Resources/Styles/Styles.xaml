@@ -453,6 +453,13 @@
         </Setter>
     </Style>
 
+    <!-- [SZ] Karta z informacja, np. "brak sieci": ta sama karta, ale na jasnoniebieskim tle,
+         zeby od razu bylo widac, ze to komunikat, a nie dane pomiaru. -->
+    <Style TargetType="Border" x:Key="KartaInfo" BasedOn="{StaticResource Karta}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource NieboJasne}, Dark={StaticResource Granat}}" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
     <!-- Nagłówek strony -->
     <Style TargetType="Label" x:Key="TytulStrony">
         <Setter Property="FontSize" Value="26" />
@@ -479,6 +486,13 @@
     <Style TargetType="Label" x:Key="Podpis">
         <Setter Property="FontSize" Value="13" />
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TekstDrugi}, Dark={StaticResource TekstDrugiCiemny}}" />
+    </Style>
+
+    <!-- [SZ] Tekst na karcie z informacja (KartaInfo). Ciemniejszy niz Podpis,
+         bo szary na jasnoniebieskim tle ma za maly kontrast (3,7:1 zamiast 4,5:1). -->
+    <Style TargetType="Label" x:Key="TekstInfo">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Granat}, Dark={StaticResource TekstCiemny}}" />
     </Style>
 
     <!-- Nazwa pojedynczej danej, np. "Wiatr" -->

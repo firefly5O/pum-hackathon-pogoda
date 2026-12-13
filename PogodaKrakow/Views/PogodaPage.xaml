@@ -10,6 +10,15 @@
     <ScrollView>
         <VerticalStackLayout Padding="20,24" Spacing="16">
 
+            <!-- [SZ] Osobny pasek, widoczny tylko bez sieci: mówi, skąd są dane.
+                 Stoi nad kartą, żeby nie mieszał się z samym pomiarem. -->
+            <Border Style="{StaticResource KartaInfo}"
+                    IsVisible="{Binding StareDane}">
+                <Label Text="{Binding StareDaneTekst}"
+                       Style="{StaticResource TekstInfo}"
+                       HorizontalTextAlignment="Center" />
+            </Border>
+
             <!-- Karta główna: miasto, temperatura, godzina pomiaru -->
             <Border Style="{StaticResource Karta}">
                 <VerticalStackLayout Spacing="2">
