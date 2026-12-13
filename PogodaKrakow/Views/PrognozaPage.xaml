@@ -1,16 +1,28 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:conv="clr-namespace:PogodaKrakow.Converters"
              xmlns:vm="clr-namespace:PogodaKrakow.ViewModels"
              x:Class="PogodaKrakow.Views.PrognozaPage"
              x:DataType="vm:PrognozaViewModel"
              Title="Prognoza">
 
+    <ContentPage.Resources>
+        <conv:KodPogodyNaIkone x:Key="Ikona" />
+    </ContentPage.Resources>
+
     <Grid Padding="20,24" RowSpacing="10" RowDefinitions="Auto,Auto,Auto,Auto,*">
 
-        <Label Grid.Row="0"
-               Text="Prognoza na godziny"
-               Style="{StaticResource TytulStrony}" />
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+            <Label Text="Prognoza na godziny"
+                   Style="{StaticResource TytulStrony}"
+                   VerticalOptions="Center" />
+            <!-- Ikona bieżącej pogody (weather_code -> emoji) -->
+            <Label Grid.Column="1"
+                   Text="{Binding KodPogody, Converter={StaticResource Ikona}}"
+                   FontSize="40"
+                   VerticalOptions="Center" />
+        </Grid>
 
         <Label Grid.Row="1"
                Text="{Binding OpisLokalizacji}"

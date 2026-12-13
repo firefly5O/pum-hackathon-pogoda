@@ -10,7 +10,7 @@
             <Label Text="O aplikacji" Style="{StaticResource TytulStrony}" />
 
             <Border Style="{StaticResource Karta}">
-                <Label Text="Pogoda Kraków pokazuje aktualną pogodę w Krakowie i tłumaczy ją mieszkańcowi: jak się ubrać i czy wychodzić teraz."
+                <Label Text="Pogoda Kraków pokazuje aktualną pogodę w Krakowie i tłumaczy jej wartości mieszkańcowi, na przykład jak się ubrać."
                        FontSize="15" />
             </Border>
 

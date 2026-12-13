@@ -36,6 +36,10 @@ public partial class PrognozaViewModel : ObservableObject
     [ObservableProperty]
     private string _opisLokalizacji = string.Empty;
 
+    // Teraz.KodPogody (weather_code), -1 = brak danych; ikonę robi KodPogodyNaIkone.
+    [ObservableProperty]
+    private int _kodPogody = -1;
+
     [RelayCommand]
     private async Task Zaladuj()
     {
@@ -49,6 +53,7 @@ public partial class PrognozaViewModel : ObservableObject
             var (szerokosc, dlugosc) = await UstalLokalizacjeAsync();
             var odp = await _serwis.PobierzAsync(szerokosc, dlugosc);
             Godziny = ZlozWiersze(odp);
+            KodPogody = odp?.Teraz?.KodPogody ?? -1;
             if (Godziny.Count == 0)
                 Komunikat = "Brak danych prognozy.";
         }
