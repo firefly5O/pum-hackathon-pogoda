@@ -31,6 +31,11 @@ public partial class PogodaViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(OdswiezCommand))]
     private bool isBusy;
 
+    // Osobna flaga dla RefreshView (pociągnij, aby odświeżyć).
+    // RefreshView sam ustawia ją na true przy przeciągnięciu, a my zerujemy ją po pobraniu.
+    [ObservableProperty]
+    private bool isRefreshing;
+
     [ObservableProperty]
     private string temperaturaTekst = "--";
 
@@ -74,6 +79,8 @@ public partial class PogodaViewModel : ObservableObject
                 ZglosBlad("Brak połączenia z internetem. Włącz Wi-Fi lub dane komórkowe i spróbuj ponownie.");
             }
 
+            // wychodzimy przed finally, więc kręciołek RefreshView trzeba schować tutaj
+            IsRefreshing = false;
             return;
         }
 
@@ -116,7 +123,9 @@ public partial class PogodaViewModel : ObservableObject
         }
         finally
         {
+            // zawsze chowamy oba wskaźniki ładowania, także po błędzie
             IsBusy = false;
+            IsRefreshing = false;
         }
     }
 
