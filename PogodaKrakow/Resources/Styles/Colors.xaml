@@ -59,9 +59,23 @@
     <Color x:Key="TekstDrugiCiemny">#9AA7B8</Color>
 
     <!-- Kolory progów (strona "Co to znaczy") -->
+    <!-- [SZ] Kolory skali na stronie "Co to znaczy". Kazdy przedzial ma swoj odcien:
+         od ciemnego granatu przy silnym mrozie, przez niebieski chlod i zielen,
+         po pomarancz i czerwien upalu. Zimno celowo innym niebieskim niz naglowek. -->
+    <Color x:Key="ProgMrozSilny">#15375F</Color>
+    <Color x:Key="ProgMroz">#1D4E89</Color>
+    <Color x:Key="ProgChlodPonizejZera">#2F6FB3</Color>
+    <Color x:Key="ProgChlodno">#4A90D9</Color>
+    <Color x:Key="ProgZielenMocna">#2E7D5B</Color>
+    <Color x:Key="ProgZielenJasna">#3A9068</Color>
+    <Color x:Key="ProgCieplo">#E8A33D</Color>
+    <Color x:Key="ProgUpal">#C2452D</Color>
+
+    <!-- Wiatr: spokojnie, uwaga, alarm i najmocniejszy stopien (bordowy) -->
     <Color x:Key="ProgSpokojnie">#2E7D5B</Color>
     <Color x:Key="ProgUwaga">#E8A33D</Color>
     <Color x:Key="ProgAlarm">#C2452D</Color>
+    <Color x:Key="ProgAlarmMocny">#8C2F26</Color>
 
     <SolidColorBrush x:Key="NieboBrush" Color="{StaticResource Niebo}"/>
     <SolidColorBrush x:Key="SlonecznyBrush" Color="{StaticResource Sloneczny}"/>

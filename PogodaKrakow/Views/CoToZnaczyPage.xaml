@@ -6,39 +6,116 @@
              x:DataType="vm:CoToZnaczyViewModel"
              Title="Co to znaczy">
 
-    <!-- [SZ] Sofiia: strona obowiązkowa. Układ ze slajdu:
-         DLA TEMPERATURY i DLA WIATRU, każdy kafelek:
-           duża wartość z jednostką
-           ProgressBar z zaznaczeniem progu
-           komunikat (1 linia)
-           rada (1-2 linie)
-           źródło (1 linia, mniejsza czcionka) -->
+    <!-- [SZ] Sofiia: strona obowiązkowa.
+         Strona główna odpowiada "ile jest", ta odpowiada "i co z tego".
+         Dlatego duży jest komunikat, a sama wartość stoi obok progu, mniejsza.
+         Każdy kafelek: komunikat, wartość i przedział skali, rada.
+         Na dole jedno zdanie, skąd progi. -->
     <ScrollView>
         <VerticalStackLayout Padding="20,24" Spacing="16">
 
             <Label Text="Co to znaczy dla mieszkańca?"
                    Style="{StaticResource TytulStrony}" />
 
-            <!-- Kafelek: TEMPERATURA (treść i dane — TODO [SZ]) -->
-            <Border Style="{StaticResource Karta}">
-                <VerticalStackLayout Spacing="8">
+            <!-- Kafelek: TEMPERATURA -->
+            <Border Style="{StaticResource Karta}" IsVisible="{Binding SaDane}">
+                <VerticalStackLayout Spacing="6">
+
                     <Label Text="Temperatura" Style="{StaticResource EtykietaDanej}"
                            HorizontalOptions="Start" />
-                    <!-- TODO [SZ]: duża wartość, ProgressBar z progiem, komunikat, rada -->
+
+                    <Label Text="{Binding KomunikatTemperatury}"
+                           TextColor="{Binding KolorTemperatury}"
+                           FontSize="26"
+                           FontAttributes="Bold" />
+
+                    <!-- wartość z API + przedział skali IMGW, w który trafia -->
+                    <Label Style="{StaticResource Podpis}">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{Binding TemperaturaTekst}" FontAttributes="Bold" />
+                                <Span Text="  ·  " />
+                                <Span Text="{Binding PrzedzialTemperatury}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+
+                    <!-- Pasek pokazuje, gdzie na skali jest dzisiejsza wartość -->
+                    <ProgressBar Progress="{Binding PostepTemperatury}"
+                                 ProgressColor="{Binding KolorTemperatury}"
+                                 HeightRequest="6"
+                                 Margin="0,8,0,0" />
+
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Label Grid.Column="0"
+                               Text="{Binding SkalaTemperaturyOd}"
+                               Style="{StaticResource Podpis}"
+                               HorizontalTextAlignment="Start" />
+                        <Label Grid.Column="2"
+                               Text="{Binding SkalaTemperaturyDo}"
+                               Style="{StaticResource Podpis}"
+                               HorizontalTextAlignment="End" />
+                    </Grid>
+
+                    <Label Text="{Binding RadaTemperatury}"
+                           FontSize="16"
+                           Margin="0,4,0,0" />
                 </VerticalStackLayout>
             </Border>
 
-            <!-- Kafelek: WIATR (treść i dane — TODO [SZ]) -->
-            <Border Style="{StaticResource Karta}">
-                <VerticalStackLayout Spacing="8">
+            <!-- Kafelek: WIATR -->
+            <Border Style="{StaticResource Karta}" IsVisible="{Binding SaDane}">
+                <VerticalStackLayout Spacing="6">
+
                     <Label Text="Wiatr" Style="{StaticResource EtykietaDanej}"
                            HorizontalOptions="Start" />
-                    <!-- TODO [SZ]: duża wartość, ProgressBar z progiem, komunikat, rada -->
+
+                    <Label Text="{Binding KomunikatWiatru}"
+                           TextColor="{Binding KolorWiatru}"
+                           FontSize="26"
+                           FontAttributes="Bold" />
+
+                    <Label Style="{StaticResource Podpis}">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{Binding WiatrTekst}" FontAttributes="Bold" />
+                                <Span Text="  ·  " />
+                                <Span Text="{Binding PrzedzialWiatru}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+
+                    <!-- Pasek pokazuje, gdzie na skali jest dzisiejsza wartość -->
+                    <ProgressBar Progress="{Binding PostepWiatru}"
+                                 ProgressColor="{Binding KolorWiatru}"
+                                 HeightRequest="6"
+                                 Margin="0,8,0,0" />
+
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Label Grid.Column="0"
+                               Text="{Binding SkalaWiatruOd}"
+                               Style="{StaticResource Podpis}"
+                               HorizontalTextAlignment="Start" />
+                        <Label Grid.Column="2"
+                               Text="{Binding SkalaWiatruDo}"
+                               Style="{StaticResource Podpis}"
+                               HorizontalTextAlignment="End" />
+                    </Grid>
+
+                    <Label Text="{Binding RadaWiatru}"
+                           FontSize="16"
+                           Margin="0,4,0,0" />
                 </VerticalStackLayout>
             </Border>
 
-            <Label Text="Progi według ostrzeżeń meteorologicznych IMGW."
-                   Style="{StaticResource Podpis}" />
+            <!-- Kręciołek ma stałą wysokość, więc nic nie podskakuje przy pobieraniu -->
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               HeightRequest="24"
+                               HorizontalOptions="Center" />
+
+            <Label Text="{Binding Zrodlo}"
+                   Style="{StaticResource Podpis}"
+                   HorizontalTextAlignment="Center" />
 
         </VerticalStackLayout>
     </ScrollView>
