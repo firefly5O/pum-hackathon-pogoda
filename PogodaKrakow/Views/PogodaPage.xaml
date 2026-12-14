@@ -8,9 +8,10 @@
              x:DataType="vm:PogodaViewModel"
              Title="Pogoda teraz">
 
-    <!-- Konwerter kodu WMO na opis słowny, dostępny tylko na tej stronie -->
+    <!-- Konwertery kodu WMO: opis słowny i ikona (emoji), dostępne tylko na tej stronie -->
     <ContentPage.Resources>
         <conv:KodPogodyNaOpis x:Key="KodPogodyNaOpis" />
+        <conv:KodPogodyNaIkone x:Key="Ikona" />
     </ContentPage.Resources>
 
     <!-- RefreshView: pociągnięcie w dół wywołuje tę samą komendę co przycisk.
@@ -37,13 +38,18 @@
 
                         <Label Text="Kraków" Style="{StaticResource NazwaMiasta}" />
 
-                        <!-- Temperatura: duża liczba, kolor wg progu (TextColor nadpisuje kolor ze stylu) -->
-                        <Label Text="{Binding TemperaturaTekst}"
-                               TextColor="{Binding KolorTemperatury}"
-                               Style="{StaticResource DuzaWartosc}" />
+                        <!-- Temperatura: duża liczba, kolor wg progu (TextColor nadpisuje kolor ze stylu),
+                             a obok ikona pogody (konwerter KodPogodyNaIkone) -->
+                        <HorizontalStackLayout HorizontalOptions="Center" Spacing="12">
+                            <Label Text="{Binding TemperaturaTekst}"
+                                   TextColor="{Binding KolorTemperatury}"
+                                   Style="{StaticResource DuzaWartosc}" />
+                            <Label Text="{Binding KodPogody, Converter={StaticResource Ikona}}"
+                                   FontSize="48"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
 
-                        <!-- Opis pogody słowami (konwerter KodPogodyNaOpis).
-                             Ikonę doda osobnym Labelem konwerter KodPogodyNaIkone (Andrii, część B) -->
+                        <!-- Opis pogody słowami (konwerter KodPogodyNaOpis) -->
                         <Label Text="{Binding KodPogody, Converter={StaticResource KodPogodyNaOpis}}"
                                Style="{StaticResource Podpis}"
                                HorizontalOptions="Center" />
