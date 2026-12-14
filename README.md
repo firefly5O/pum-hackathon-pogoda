@@ -15,7 +15,7 @@ Projekt na przedmiot *Programowanie urządzeń mobilnych w C#*, UKEN 2026/27, ha
 - **Pogoda teraz** — temperatura, wiatr, czas i ikona pogody; „Odśwież".
 - **Co to znaczy** — porównanie z progami IMGW (temperatura i wiatr), krótka rada dla mieszkańca.
 - **Prognoza** — temperatura na najbliższe godziny.
-- **O aplikacji** — zespół, źródła danych, licencje.
+- **O aplikacji** — zespół, źródła danych, licencje, przełącznik ciemnego motywu.
 
 ## Dane
 
@@ -40,5 +40,45 @@ Każdy fragment był rozumiany i przyjmowany przez autora commita.
 ```
 dotnet build -t:Run -f net9.0-android       # emulator Androida
 dotnet build -t:Run -f net9.0-maccatalyst   # Mac
-# Windows: otwórz w Visual Studio i uruchom na „Windows Machine".
 ```
+
+### Windows, .NET 9
+
+Potrzebne: Windows 10 (1809) lub nowszy i [.NET SDK 9](https://dotnet.microsoft.com/download/dotnet/9.0).
+
+1. Sprawdź SDK, na liście ma być wersja `9.0.x`:
+
+   ```
+   dotnet --list-sdks
+   ```
+
+2. Doinstaluj MAUI (raz, w terminalu uruchomionym jako administrator):
+
+   ```
+   dotnet workload install maui
+   ```
+
+3. Uruchom aplikację z głównego folderu repozytorium:
+
+   ```
+   dotnet run --project PogodaKrakow -f net9.0-windows10.0.19041.0
+   ```
+
+   Pierwsze budowanie trwa kilka minut. `-f` jest konieczne, bo projekt ma kilka platform.
+
+**Kilka wersji SDK.** Polecenie `dotnet` bierze domyślnie najnowszy zainstalowany SDK, np. 10.
+Żeby używać 9, utwórz `global.json` w folderze **nad** repozytorium
+(działa też w podfolderach, a nie trafia do gita):
+
+```
+cd ..
+dotnet new globaljson --sdk-version 9.0.100 --roll-forward latestFeature
+cd pum-hackathon-pogoda
+dotnet --version
+```
+
+Ostatnie polecenie ma wypisać `9.0.x`.
+
+**Visual Studio.** Potrzebne VS 2022 w wersji 17.12 lub nowszej (starsze nie obsługuje .NET 9)
+z pakietem „.NET Multi-platform App UI development". Otwórz `PogodaKrakow.sln`
+i uruchom na „Windows Machine".
