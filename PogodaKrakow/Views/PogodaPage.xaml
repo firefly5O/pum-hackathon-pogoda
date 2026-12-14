@@ -2,106 +2,84 @@
 <!-- Ekran "Pogoda teraz". Tylko wygląd: wszystkie dane i komendy pochodzą z PogodaViewModel. -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:vm="clr-namespace:PogodaKrakow.ViewModels"
              xmlns:conv="clr-namespace:PogodaKrakow.Converters"
+             xmlns:vm="clr-namespace:PogodaKrakow.ViewModels"
              x:Class="PogodaKrakow.Views.PogodaPage"
              x:DataType="vm:PogodaViewModel"
              Title="Pogoda teraz">
 
-    <!-- Konwerter kodu WMO na opis słowny, dostępny tylko na tej stronie -->
     <ContentPage.Resources>
-        <conv:KodPogodyNaOpis x:Key="KodPogodyNaOpis" />
+        <conv:KodPogodyNaIkone x:Key="Ikona" />
     </ContentPage.Resources>
 
-    <!-- RefreshView: pociągnięcie w dół wywołuje tę samą komendę co przycisk.
-         Gdy trwa pobieranie (CanExecute = false), RefreshView nie startuje drugiego zapytania. -->
-    <RefreshView IsRefreshing="{Binding IsRefreshing}"
-                 Command="{Binding OdswiezCommand}">
+    <ScrollView>
+        <VerticalStackLayout Padding="20,24" Spacing="16">
 
-        <!-- RefreshView wymaga przewijanej zawartości, dlatego ScrollView w środku -->
-        <ScrollView>
-            <VerticalStackLayout Padding="20,24" Spacing="16">
+            <!-- Karta główna: miasto, temperatura, godzina pomiaru -->
+            <Border Style="{StaticResource Karta}">
+                <VerticalStackLayout Spacing="2">
 
-                <!-- [SZ] Osobny pasek, widoczny tylko bez sieci: mówi, skąd są dane.
-                     Stoi nad kartą, żeby nie mieszał się z samym pomiarem. -->
-                <Border Style="{StaticResource KartaInfo}"
-                        IsVisible="{Binding StareDane}">
-                    <Label Text="{Binding StareDaneTekst}"
-                           Style="{StaticResource TekstInfo}"
-                           HorizontalTextAlignment="Center" />
-                </Border>
+                    <Label Text="Kraków" Style="{StaticResource NazwaMiasta}" />
 
-                <!-- Karta główna: miasto, temperatura, godzina pomiaru -->
-                <Border Style="{StaticResource Karta}">
-                    <VerticalStackLayout Spacing="2">
-
-                        <Label Text="Kraków" Style="{StaticResource NazwaMiasta}" />
-
-                        <!-- Temperatura: duża liczba, kolor wg progu (TextColor nadpisuje kolor ze stylu) -->
+                    <!-- Temperatura: duża liczba + ikona pogody obok -->
+                    <HorizontalStackLayout HorizontalOptions="Center" Spacing="12">
                         <Label Text="{Binding TemperaturaTekst}"
-                               TextColor="{Binding KolorTemperatury}"
                                Style="{StaticResource DuzaWartosc}" />
+                        <Label Text="{Binding KodPogody, Converter={StaticResource Ikona}}"
+                               FontSize="48"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
 
-                        <!-- Opis pogody słowami (konwerter KodPogodyNaOpis).
-                             Ikonę doda osobnym Labelem konwerter KodPogodyNaIkone (Andrii, część B) -->
-                        <Label Text="{Binding KodPogody, Converter={StaticResource KodPogodyNaOpis}}"
-                               Style="{StaticResource Podpis}"
-                               HorizontalOptions="Center" />
-
-                        <Label Text="{Binding CzasPomiaru}"
-                               Style="{StaticResource Podpis}"
-                               HorizontalOptions="Center"
-                               Margin="0,6,0,0" />
-                    </VerticalStackLayout>
-                </Border>
-
-                <!-- Karta z pozostałymi danymi: wiatr i opady obok siebie -->
-                <Border Style="{StaticResource Karta}">
-                    <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="12">
-
-                        <VerticalStackLayout Grid.Column="0" Spacing="4" VerticalOptions="Center">
-                            <Label Text="Wiatr" Style="{StaticResource EtykietaDanej}" />
-                            <!-- Wiatr: kolor wg progu -->
-                            <Label Text="{Binding WiatrTekst}"
-                                   TextColor="{Binding KolorWiatru}"
-                                   Style="{StaticResource WartoscDanej}" />
-                        </VerticalStackLayout>
-
-                        <BoxView Grid.Column="1"
-                                 WidthRequest="1"
-                                 HeightRequest="40"
-                                 Style="{StaticResource Linia}" />
-
-                        <!-- OpadyTekst zawiera już własny podpis ("Opady: ..."), dlatego bez etykiety -->
-                        <VerticalStackLayout Grid.Column="2" Spacing="4" VerticalOptions="Center">
-                            <Label Text="{Binding OpadyTekst}"
-                                   Style="{StaticResource WartoscDanej}"
-                                   FontSize="16" />
-                        </VerticalStackLayout>
-                    </Grid>
-                </Border>
-
-                <!-- Kręciołek nad przyciskiem, jak wcześniej. Ma stałą wysokość, więc przycisk
-                     nie podskakuje, gdy zaczyna się pobieranie. -->
-                <VerticalStackLayout Spacing="6">
-
-                    <ActivityIndicator IsRunning="{Binding IsBusy}"
-                                       HeightRequest="24"
-                                       HorizontalOptions="Center" />
-
-                    <!-- Przycisk sam się wyłącza, gdy CanExecute = false (IsBusy) -->
-                    <Button Text="Odśwież"
-                            Command="{Binding OdswiezCommand}"
-                            Style="{StaticResource PrzyciskGlowny}"
-                            HorizontalOptions="Center"
-                            WidthRequest="220" />
+                    <Label Text="{Binding CzasPomiaru}"
+                           Style="{StaticResource Podpis}"
+                           HorizontalOptions="Center"
+                           Margin="0,6,0,0" />
                 </VerticalStackLayout>
+            </Border>
 
-                <Label Text="Dane: Open-Meteo. Pomiar dla centrum Krakowa."
-                       Style="{StaticResource Podpis}"
-                       HorizontalOptions="Center" />
+            <!-- Karta z pozostałymi danymi: wiatr i opady obok siebie -->
+            <Border Style="{StaticResource Karta}">
+                <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="12">
 
+                    <VerticalStackLayout Grid.Column="0" Spacing="4" VerticalOptions="Center">
+                        <Label Text="Wiatr" Style="{StaticResource EtykietaDanej}" />
+                        <Label Text="{Binding WiatrTekst}" Style="{StaticResource WartoscDanej}" />
+                    </VerticalStackLayout>
+
+                    <BoxView Grid.Column="1"
+                             WidthRequest="1"
+                             HeightRequest="40"
+                             Style="{StaticResource Linia}" />
+
+                    <!-- OpadyTekst zawiera już własny podpis ("Opady: ..."), dlatego bez etykiety -->
+                    <VerticalStackLayout Grid.Column="2" Spacing="4" VerticalOptions="Center">
+                        <Label Text="{Binding OpadyTekst}"
+                               Style="{StaticResource WartoscDanej}"
+                               FontSize="16" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Kręciołek nad przyciskiem, jak wcześniej. Ma stałą wysokość, więc przycisk
+                 nie podskakuje, gdy zaczyna się pobieranie. -->
+            <VerticalStackLayout Spacing="6">
+
+                <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                   HeightRequest="24"
+                                   HorizontalOptions="Center" />
+
+                <!-- Przycisk sam się wyłącza, gdy CanExecute = false (IsBusy) -->
+                <Button Text="Odśwież"
+                        Command="{Binding OdswiezCommand}"
+                        Style="{StaticResource PrzyciskGlowny}"
+                        HorizontalOptions="Center"
+                        WidthRequest="220" />
             </VerticalStackLayout>
-        </ScrollView>
-    </RefreshView>
+
+            <Label Text="Dane: Open-Meteo. Pomiar dla centrum Krakowa."
+                   Style="{StaticResource Podpis}"
+                   HorizontalOptions="Center" />
+
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

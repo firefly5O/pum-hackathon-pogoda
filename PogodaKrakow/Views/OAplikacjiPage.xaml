@@ -45,6 +45,7 @@
                     <Label Text="• CommunityToolkit.Mvvm — licencja MIT" FontSize="14" />
                     <Label Text="• Microsoft.Extensions.Logging.Debug — licencja MIT" FontSize="14" />
                     <Label Text="• Czcionka Open Sans — licencja Apache 2.0" FontSize="14" />
+                    <Label Text="• Czcionka Material Icons — licencja Apache 2.0" FontSize="14" />
                 </VerticalStackLayout>
             </Border>
 
