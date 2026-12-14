@@ -17,7 +17,17 @@ public partial class PogodaViewModel : ObservableObject
     {
         _serwis = serwis;
         _pamiec = pamiec;
+
+        // [DS] Kolory progów ustawiamy z kodu, więc po zmianie motywu trzeba je wybrać ponownie.
+        if (Application.Current is { } aplikacja)
+        {
+            aplikacja.RequestedThemeChanged += (_, _) => UstawKolory();
+        }
     }
+
+    // [DS] Nazwy kolorów ostatniego pomiaru (z ProgiPogody), null = brak danych.
+    private string? _nazwaKoloruTemperatury;
+    private string? _nazwaKoloruWiatru;
 
     public event EventHandler<string>? BladWystapil;
 
@@ -141,16 +151,17 @@ public partial class PogodaViewModel : ObservableObject
             : $"Pomiar: {teraz.Czas}";
 
         // Ta sama skala co na stronie "Co to znaczy" – progi są tylko w ProgiPogody
-        KolorTemperatury = KolorZPalety(ProgiPogody.DlaTemperatury(teraz.Temperatura).Kolor);
-        KolorWiatru = KolorZPalety(ProgiPogody.DlaWiatru(teraz.Wiatr).Kolor);
+        _nazwaKoloruTemperatury = ProgiPogody.DlaTemperatury(teraz.Temperatura).Kolor;
+        _nazwaKoloruWiatru = ProgiPogody.DlaWiatru(teraz.Wiatr).Kolor;
+        UstawKolory();
     }
 
-    // ProgiPogody podaje nazwę koloru, a sam kolor bierzemy z palety (Colors.xaml).
-    // Szary, gdy takiej nazwy nie ma w palecie.
-    private static Color KolorZPalety(string nazwa) =>
-        Application.Current?.Resources.TryGetValue(nazwa, out var v) == true && v is Color c
-            ? c
-            : Colors.Gray;
+    // Nazwa z ProgiPogody -> kolor z palety, odpowiedni dla jasnego albo ciemnego motywu.
+    private void UstawKolory()
+    {
+        KolorTemperatury = Paleta.Kolor(_nazwaKoloruTemperatury);
+        KolorWiatru = Paleta.Kolor(_nazwaKoloruWiatru);
+    }
 
     // [SZ] Ostatni udany pomiar z Preferences. Zwraca false, gdy nic nie zapisano.
     private bool PokazZapamietane()

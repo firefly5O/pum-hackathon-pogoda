@@ -19,7 +19,17 @@ public partial class CoToZnaczyViewModel : ObservableObject
     {
         _serwis = serwis;
         _pamiec = pamiec;
+
+        // [DS] Kolory progów ustawiamy z kodu, więc po zmianie motywu trzeba je wybrać ponownie.
+        if (Application.Current is { } aplikacja)
+        {
+            aplikacja.RequestedThemeChanged += (_, _) => UstawKolory();
+        }
     }
+
+    // [DS] Nazwy kolorów ostatniego pomiaru (z ProgiPogody), null = brak danych.
+    private string? _nazwaKoloruTemperatury;
+    private string? _nazwaKoloruWiatru;
 
     public event EventHandler<string>? BladWystapil;
 
@@ -162,7 +172,7 @@ public partial class CoToZnaczyViewModel : ObservableObject
         KomunikatTemperatury = temperatura.Komunikat;
         PrzedzialTemperatury = temperatura.Przedzial;
         RadaTemperatury = temperatura.Rada;
-        KolorTemperatury = Kolor(temperatura.Kolor);
+        _nazwaKoloruTemperatury = temperatura.Kolor;
         PostepTemperatury = ProgiPogody.PozycjaTemperatury(teraz.Temperatura);
 
         var wiatr = ProgiPogody.DlaWiatru(teraz.Wiatr);
@@ -170,16 +180,17 @@ public partial class CoToZnaczyViewModel : ObservableObject
         KomunikatWiatru = wiatr.Komunikat;
         PrzedzialWiatru = wiatr.Przedzial;
         RadaWiatru = wiatr.Rada;
-        KolorWiatru = Kolor(wiatr.Kolor);
+        _nazwaKoloruWiatru = wiatr.Kolor;
         PostepWiatru = ProgiPogody.PozycjaWiatru(teraz.Wiatr);
 
+        UstawKolory();
         SaDane = true;
     }
 
-    // Kolor przedziału jest w palecie aplikacji (Colors.xaml), a ProgiPogody podaje
-    // tylko jego nazwę. Dzięki temu kolory są w jednym miejscu, razem z resztą motywu.
-    private static Color Kolor(string nazwaKoloru) =>
-        Application.Current?.Resources.TryGetValue(nazwaKoloru, out var wartosc) == true && wartosc is Color kolor
-            ? kolor
-            : Colors.Gray;
+    // Nazwa z ProgiPogody -> kolor z palety, odpowiedni dla jasnego albo ciemnego motywu.
+    private void UstawKolory()
+    {
+        KolorTemperatury = Paleta.Kolor(_nazwaKoloruTemperatury);
+        KolorWiatru = Paleta.Kolor(_nazwaKoloruWiatru);
+    }
 }

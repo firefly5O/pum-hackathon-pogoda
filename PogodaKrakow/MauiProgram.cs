@@ -23,11 +23,13 @@ public static class MauiProgram
         // Serwis danych (jeden HttpClient na całą aplikację).
         builder.Services.AddSingleton<PamiecPogody>();
         builder.Services.AddSingleton<PogodaSerwis>();
+        builder.Services.AddSingleton<MotywSerwis>();
 
         // ViewModele i strony.
         builder.Services.AddSingleton<PogodaViewModel>();
         builder.Services.AddSingleton<CoToZnaczyViewModel>();
         builder.Services.AddSingleton<PrognozaViewModel>();
+        builder.Services.AddSingleton<OAplikacjiViewModel>();
 
         builder.Services.AddSingleton<PogodaPage>();
         builder.Services.AddSingleton<CoToZnaczyPage>();

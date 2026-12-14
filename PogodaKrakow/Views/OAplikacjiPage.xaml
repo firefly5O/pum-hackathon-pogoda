@@ -1,13 +1,29 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PogodaKrakow.ViewModels"
              x:Class="PogodaKrakow.Views.OAplikacjiPage"
+             x:DataType="vm:OAplikacjiViewModel"
              Title="O aplikacji">
 
     <ScrollView>
         <VerticalStackLayout Padding="20,24" Spacing="16">
 
             <Label Text="O aplikacji" Style="{StaticResource TytulStrony}" />
+
+            <!-- [DS] Przełącznik motywu, wybór jest zapamiętywany (MotywSerwis) -->
+            <Border Style="{StaticResource Karta}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="Ciemny motyw" FontSize="17" FontAttributes="Bold"
+                           VerticalOptions="Center" />
+                    <!-- WinUI rezerwuje miejsce na napis obok przełącznika, dlatego zerujemy minimalną szerokość -->
+                    <Switch Grid.Column="1"
+                            MinimumWidthRequest="{OnPlatform WinUI=0, Default=-1}"
+                            IsToggled="{Binding CiemnyMotyw}"
+                            SemanticProperties.Description="Ciemny motyw"
+                            VerticalOptions="Center" />
+                </Grid>
+            </Border>
 
             <Border Style="{StaticResource Karta}">
                 <Label Text="Pogoda Kraków pokazuje aktualną pogodę w Krakowie i tłumaczy jej wartości mieszkańcowi, na przykład jak się ubrać."

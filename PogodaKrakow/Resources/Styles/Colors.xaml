@@ -77,6 +77,23 @@
     <Color x:Key="ProgAlarm">#C2452D</Color>
     <Color x:Key="ProgAlarmMocny">#8C2F26</Color>
 
+    <!-- [DS] Te same progi dla ciemnego motywu: jaśniejsze odcienie, bo np. granat mrozu
+         na ciemnej karcie ma kontrast tylko 1,2:1. Tutaj każdy ma co najmniej 5:1.
+         Nazwa = nazwa progu + "Ciemny", wybiera je Services/Paleta.cs. -->
+    <Color x:Key="ProgMrozSilnyCiemny">#CFE3FA</Color>
+    <Color x:Key="ProgMrozCiemny">#A9CDF5</Color>
+    <Color x:Key="ProgChlodPonizejZeraCiemny">#86B8EC</Color>
+    <Color x:Key="ProgChlodnoCiemny">#64A3E6</Color>
+    <Color x:Key="ProgZielenMocnaCiemny">#52B68A</Color>
+    <Color x:Key="ProgZielenJasnaCiemny">#85D0AA</Color>
+    <Color x:Key="ProgCieploCiemny">#E8A33D</Color>
+    <Color x:Key="ProgUpalCiemny">#F0836C</Color>
+
+    <Color x:Key="ProgSpokojnieCiemny">#52B68A</Color>
+    <Color x:Key="ProgUwagaCiemny">#E8A33D</Color>
+    <Color x:Key="ProgAlarmCiemny">#F0836C</Color>
+    <Color x:Key="ProgAlarmMocnyCiemny">#FF9DA6</Color>
+
     <SolidColorBrush x:Key="NieboBrush" Color="{StaticResource Niebo}"/>
     <SolidColorBrush x:Key="SlonecznyBrush" Color="{StaticResource Sloneczny}"/>
 </ResourceDictionary>

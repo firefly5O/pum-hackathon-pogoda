@@ -217,6 +217,8 @@
 
     <Style TargetType="ProgressBar">
         <Setter Property="ProgressColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}" />
+        <!-- [DS] Tło paska podane wprost: inaczej WinUI bierze je z motywu systemu, a nie aplikacji -->
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray500}}" />
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>
                 <VisualStateGroup x:Name="CommonStates">
@@ -347,7 +349,7 @@
                     </VisualState>
                     <VisualState x:Name="On">
                         <VisualState.Setters>
-                            <Setter Property="OnColor" Value="{AppThemeBinding Light={StaticResource Secondary}, Dark={StaticResource Gray200}}" />
+                            <Setter Property="OnColor" Value="{AppThemeBinding Light={StaticResource Secondary}, Dark={StaticResource Niebo}}" />
                             <Setter Property="ThumbColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}" />
                         </VisualState.Setters>
                     </VisualState>
@@ -524,6 +526,6 @@
     <!-- Cienka linia rozdzielająca -->
     <Style TargetType="BoxView" x:Key="Linia">
         <Setter Property="HeightRequest" Value="1" />
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource NieboJasne}, Dark={StaticResource Granat}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource NieboJasne}, Dark={StaticResource Gray600}}" />
     </Style>
 </ResourceDictionary>
