@@ -18,14 +18,16 @@ public partial class WyborMiastaViewModel : ObservableObject
 
     private readonly MiastaSerwis _miasta;
     private readonly WybraneMiasto _wybrane; // serwis Sofii (SZ)
+    private readonly LokalizacjaSerwis _lokalizacja; // serwis Andrija (AZ)
 
     // Anuluje poprzednie szukanie, gdy użytkownik dopisze kolejną literę
     private CancellationTokenSource? _anulujSzukanie;
 
-    public WyborMiastaViewModel(MiastaSerwis miasta, WybraneMiasto wybrane)
+    public WyborMiastaViewModel(MiastaSerwis miasta, WybraneMiasto wybrane, LokalizacjaSerwis lokalizacja)
     {
         _miasta = miasta;
         _wybrane = wybrane;
+        _lokalizacja = lokalizacja;
     }
 
     /// <summary>Strona subskrybuje i pokazuje DisplayAlert (ViewModel nie zna UI).</summary>
@@ -44,6 +46,7 @@ public partial class WyborMiastaViewModel : ObservableObject
     private bool filtrUlubionych;
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(MojaLokalizacjaCommand))]
     private bool isBusy;
 
     // "Nic nie znaleziono" – pokazywane pod nagłówkiem, bez okienka (to nie jest błąd)
@@ -104,6 +107,41 @@ public partial class WyborMiastaViewModel : ObservableObject
         UstawWybrane(wiersz);
         await Shell.Current.GoToAsync("..");
     }
+
+    /// <summary>
+    /// Przycisk 📍: pobiera współrzędne z LokalizacjaSerwis (AZ), zapisuje je jako wybrane miasto
+    /// i zamyka stronę. Przy odmowie dostępu / braku GPS – komunikat, strona zostaje otwarta.
+    /// Open-Meteo nie ma odwrotnego geokodowania, więc nazwa to po prostu "Moja lokalizacja".
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(MozeLokalizowac))]
+    private async Task MojaLokalizacjaAsync()
+    {
+        IsBusy = true;
+        try
+        {
+            // Serwis sam zamienia wyjątki (brak zgody, wyłączony GPS) na tekst błędu
+            WynikLokalizacji wynik = await _lokalizacja.PobierzAsync();
+            if (!wynik.Powodzenie)
+            {
+                ZglosBlad(wynik.Blad ?? "Nie udało się ustalić położenia.");
+                return;
+            }
+
+            _wybrane.Ustaw(new Miasto("Moja lokalizacja", wynik.Szerokosc, wynik.Dlugosc, ""));
+            await Shell.Current.GoToAsync("..");
+        }
+        catch (Exception)
+        {
+            // Tylko zabezpieczenie – aplikacja nie może się wysypać
+            ZglosBlad("Nie udało się ustalić położenia.");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private bool MozeLokalizowac() => !IsBusy;
 
     /// <summary>Wywoływane przez stronę w OnAppearing – np. pokazuje ulubione po powrocie.</summary>
     public Task NaPojawienieAsync() => OdswiezListeAsync();

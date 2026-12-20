@@ -18,16 +18,27 @@
           Padding="16"
           RowSpacing="12">
 
-        <!-- Wiersz 0: pole szukania + serce-filtr -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <!-- Wiersz 0: pole szukania + 📍 + serce-filtr -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
 
             <!-- Text TwoWay: każda litera trafia do ViewModelu (szukanie z opóźnieniem 0,4 s) -->
             <SearchBar Grid.Column="0"
                        Placeholder="Szukaj miasta..."
                        Text="{Binding TekstSzukania, Mode=TwoWay}" />
 
-            <!-- Serce zawsze zamalowane. Wyłączony filtr: różowe na białym; włączony: białe na różowym -->
+            <!-- 📍 moja lokalizacja: ustawia miasto z GPS i zamyka stronę -->
             <Button Grid.Column="1"
+                    Text="📍"
+                    FontSize="20"
+                    WidthRequest="48"
+                    HeightRequest="48"
+                    CornerRadius="24"
+                    Padding="0"
+                    BackgroundColor="White"
+                    Command="{Binding MojaLokalizacjaCommand}" />
+
+            <!-- Serce zawsze zamalowane. Wyłączony filtr: różowe na białym; włączony: białe na różowym -->
+            <Button Grid.Column="2"
                     Text="♥"
                     FontSize="22"
                     WidthRequest="48"
