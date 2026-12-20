@@ -25,6 +25,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<PamiecPogody>();
         builder.Services.AddSingleton<PogodaSerwis>();
         builder.Services.AddSingleton<MotywSerwis>();
+        builder.Services.AddSingleton<LokalizacjaSerwis>();
 
         // ViewModele i strony.
         builder.Services.AddSingleton<PogodaViewModel>();

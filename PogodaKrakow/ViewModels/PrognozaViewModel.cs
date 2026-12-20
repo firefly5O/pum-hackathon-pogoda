@@ -14,13 +14,15 @@ public record WierszGodzinowy(string Godzina, double Temperatura);
 public partial class PrognozaViewModel : ObservableObject
 {
     private readonly PogodaSerwis _serwis;
+    private readonly LokalizacjaSerwis _lokalizacja;
 
     private const double KrakowSzerokosc = 50.06;
     private const double KrakowDlugosc = 19.94;
 
-    public PrognozaViewModel(PogodaSerwis serwis)
+    public PrognozaViewModel(PogodaSerwis serwis, LokalizacjaSerwis lokalizacja)
     {
         _serwis = serwis;
+        _lokalizacja = lokalizacja;
     }
 
     [ObservableProperty]
@@ -89,43 +91,17 @@ public partial class PrognozaViewModel : ObservableObject
             ? d.ToString("HH:mm", CultureInfo.InvariantCulture)
             : czas;
 
-    // Najbliższe miejsce: GPS, a przy odmowie / braku GPS — fallback na Kraków z komunikatem.
+    // Najbliższe miejsce: GPS (kod jest w LokalizacjaSerwis), a przy błędzie fallback na Kraków z komunikatem.
     private async Task<(double Szerokosc, double Dlugosc)> UstalLokalizacjeAsync()
     {
-        try
+        var wynik = await _lokalizacja.PobierzAsync();
+        if (wynik.Powodzenie)
         {
-            var status = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
-            if (status != PermissionStatus.Granted)
-                status = await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
-
-            if (status != PermissionStatus.Granted)
-                return Krakow("Brak zgody na lokalizację. Pokazuję prognozę dla Krakowa.");
-
-            var zadanie = new GeolocationRequest(GeolocationAccuracy.Medium, TimeSpan.FromSeconds(10));
-            var miejsce = await Geolocation.Default.GetLocationAsync(zadanie);
-            if (miejsce is null)
-                return Krakow("Nie udało się ustalić położenia. Pokazuję prognozę dla Krakowa.");
-
-            OpisLokalizacji = $"Twoje położenie: {miejsce.Latitude:F2}, {miejsce.Longitude:F2}";
-            return (miejsce.Latitude, miejsce.Longitude);
+            OpisLokalizacji = $"Twoje położenie: {wynik.Szerokosc:F2}, {wynik.Dlugosc:F2}";
+            return (wynik.Szerokosc, wynik.Dlugosc);
         }
-        catch (FeatureNotSupportedException)
-        {
-            return Krakow("To urządzenie nie obsługuje lokalizacji. Pokazuję prognozę dla Krakowa.");
-        }
-        catch (FeatureNotEnabledException)
-        {
-            return Krakow("Lokalizacja jest wyłączona. Pokazuję prognozę dla Krakowa.");
-        }
-        catch (PermissionException)
-        {
-            return Krakow("Brak zgody na lokalizację. Pokazuję prognozę dla Krakowa.");
-        }
-    }
 
-    private (double, double) Krakow(string wyjasnienie)
-    {
-        OpisLokalizacji = wyjasnienie;
+        OpisLokalizacji = $"{wynik.Blad} Pokazuję prognozę dla Krakowa.";
         return (KrakowSzerokosc, KrakowDlugosc);
     }
 }
