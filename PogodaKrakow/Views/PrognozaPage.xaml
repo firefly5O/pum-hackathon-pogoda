@@ -10,6 +10,7 @@
     <ContentPage.Resources>
         <conv:KodPogodyNaIkone x:Key="Ikona" />
         <conv:KodPogodyNaOpis x:Key="Opis" />
+        <conv:Odwrotnosc x:Key="Odwrotnosc" />
 
         <!-- Przycisk przełącznika Godziny | Dni: domyślnie bez tła; wybrany dostaje tło z wyzwalacza -->
         <Style x:Key="PrzelacznikPrzycisk" TargetType="Button">
@@ -113,8 +114,10 @@
                                    Text="{Binding KodPogody, Converter={StaticResource Opis}}"
                                    Style="{StaticResource OpisWiersza}" />
                             <Label Grid.Column="3" Text="{Binding Temperatura}" Style="{StaticResource MaxTemperatura}" />
+                            <!-- [SZ] Kreska tylko między wierszami: w ostatnim znika -->
                             <BoxView Grid.Row="1" Grid.ColumnSpan="4"
                                      Style="{StaticResource Linia}"
+                                     IsVisible="{Binding Ostatni, Converter={StaticResource Odwrotnosc}}"
                                      Margin="0,12,0,0" />
                         </Grid>
                     </DataTemplate>
@@ -123,10 +126,13 @@
         </Border>
 
         <!-- 7 dni: dzień, ikona, opis, minimum (szare), maksimum (ciemniejsze) -->
+        <!-- [SZ] Siedem dni to krótka lista, więc zwykły stos zamiast CollectionView:
+             karta kończy się na ostatnim dniu i nie ciągnie się pustym polem do dołu ekranu. -->
         <Border Grid.Row="2" Style="{StaticResource Karta}" Padding="20,8"
+                VerticalOptions="Start"
                 IsVisible="{Binding PokazDni}">
-            <CollectionView ItemsSource="{Binding Dni}">
-                <CollectionView.ItemTemplate>
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Dni}">
+                <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="vm:WierszDnia">
                         <Grid ColumnDefinitions="52,34,*,40,40" ColumnSpacing="6" RowDefinitions="Auto,Auto" Padding="0,12,0,0">
                             <Label Text="{Binding Dzien}" Style="{StaticResource TekstWiersza}" />
@@ -140,13 +146,15 @@
                                    Style="{StaticResource OpisWiersza}" />
                             <Label Grid.Column="3" Text="{Binding Minimum}" Style="{StaticResource MinTemperatura}" />
                             <Label Grid.Column="4" Text="{Binding Maksimum}" Style="{StaticResource MaxTemperatura}" />
+                            <!-- [SZ] Kreska tylko między wierszami: w ostatnim znika -->
                             <BoxView Grid.Row="1" Grid.ColumnSpan="5"
                                      Style="{StaticResource Linia}"
+                                     IsVisible="{Binding Ostatni, Converter={StaticResource Odwrotnosc}}"
                                      Margin="0,12,0,0" />
                         </Grid>
                     </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
         </Border>
 
         <!-- Podpis: źródło i miasto -->

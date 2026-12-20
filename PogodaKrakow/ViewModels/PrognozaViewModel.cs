@@ -7,10 +7,10 @@ using PogodaKrakow.Services;
 namespace PogodaKrakow.ViewModels;
 
 // Jeden wiersz listy godzinowej: godzina, kod pogody (ikona i opis robią konwertery), temperatura.
-public record WierszGodzinowy(string Godzina, string Ikona, int KodPogody, string Temperatura);
+public record WierszGodzinowy(string Godzina, string Ikona, int KodPogody, string Temperatura, bool Ostatni);
 
 // Jeden wiersz listy 7 dni: minimum (szare) i maksimum (ciemniejsze, większe) bez podpisów.
-public record WierszDnia(string Dzien, int KodPogody, string Minimum, string Maksimum);
+public record WierszDnia(string Dzien, int KodPogody, string Minimum, string Maksimum, bool Ostatni);
 
 // [AZ] ViewModel strony „Prognoza". Pokazuje prognozę dla miasta wybranego w WybraneMiasto.
 public partial class PrognozaViewModel : ObservableObject
@@ -145,10 +145,11 @@ public partial class PrognozaViewModel : ObservableObject
                 godzina.ToString("HH:mm", CultureInfo.InvariantCulture),
                 Converters.KodPogodyNaIkone.Dla(kod, dzien),
                 kod,
-                StopnieC(h.Temperatura[i])));
+                StopnieC(h.Temperatura[i]),
+                Ostatni: false));
         }
 
-        return wiersze;
+        return OznaczOstatni(wiersze, (w, ostatni) => w with { Ostatni = ostatni });
     }
 
     // Dzienna prognoza: skrót dnia po polsku (jak na makiecie), pierwszy wiersz to „Dziś".
@@ -169,10 +170,19 @@ public partial class PrognozaViewModel : ObservableObject
                     : d.Czas[i];
 
             var kod = d.KodPogody is { } kody && i < kody.Count ? kody[i] : -1;
-            wiersze.Add(new WierszDnia(dzien, kod, Stopnie(d.Minimum[i]), Stopnie(d.Maksimum[i])));
+            wiersze.Add(new WierszDnia(dzien, kod, Stopnie(d.Minimum[i]), Stopnie(d.Maksimum[i]), Ostatni: false));
         }
 
-        return wiersze;
+        return OznaczOstatni(wiersze, (w, ostatni) => w with { Ostatni = ostatni });
+    }
+
+    // [SZ] Ostatni wiersz listy nie rysuje pod sobą kreski — inaczej wisi nad pustym miejscem.
+    private static List<T> OznaczOstatni<T>(List<T> lista, Func<T, bool, T> zOstatnim)
+    {
+        if (lista.Count > 0)
+            lista[^1] = zOstatnim(lista[^1], true);
+
+        return lista;
     }
 
     // −1°  (prawdziwy minus, bez „−0")
