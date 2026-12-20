@@ -28,7 +28,7 @@ public class PogodaSerwis
     // Część zapytania wspólna dla każdej lokalizacji.
     private const string Parametry =
         "&current=temperature_2m,wind_speed_10m,weather_code,precipitation,is_day" +
-        "&hourly=temperature_2m,weather_code" +   // [AZ] weather_code: ikona i opis w każdej godzinie
+        "&hourly=temperature_2m,weather_code,is_day" +   // [SZ] is_day: ikona nocna   // [AZ] weather_code: ikona i opis w każdej godzinie
         "&forecast_days=2" +                      // [AZ] dwa dni, żeby wieczorem lista od najbliższej godziny miała 24 wiersze
         "&wind_speed_unit=ms" +            // m/s zamiast domyślnych km/h (progi IMGW są w m/s)
         "&timezone=auto";                 // [AZ] czas miasta, nie Warszawy (np. Kijów)

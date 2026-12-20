@@ -7,7 +7,7 @@ using PogodaKrakow.Services;
 namespace PogodaKrakow.ViewModels;
 
 // Jeden wiersz listy godzinowej: godzina, kod pogody (ikona i opis robią konwertery), temperatura.
-public record WierszGodzinowy(string Godzina, int KodPogody, string Temperatura);
+public record WierszGodzinowy(string Godzina, string Ikona, int KodPogody, string Temperatura);
 
 // Jeden wiersz listy 7 dni: minimum (szare) i maksimum (ciemniejsze, większe) bez podpisów.
 public record WierszDnia(string Dzien, int KodPogody, string Minimum, string Maksimum);
@@ -128,8 +128,13 @@ public partial class PrognozaViewModel : ObservableObject
             }
 
             var kod = h.KodPogody is { } kody && i < kody.Count ? kody[i] : -1;
+
+            // [SZ] Pora doby prosto z API (is_day): bez tego w nocy świeciło słońce.
+            var dzien = h.Dzien is not { } doba || i >= doba.Count || doba[i] == 1;
+
             wiersze.Add(new WierszGodzinowy(
                 godzina.ToString("HH:mm", CultureInfo.InvariantCulture),
+                Converters.KodPogodyNaIkone.Dla(kod, dzien),
                 kod,
                 StopnieC(h.Temperatura[i])));
         }

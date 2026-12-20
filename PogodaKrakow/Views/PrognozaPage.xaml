@@ -103,8 +103,9 @@
                     <DataTemplate x:DataType="vm:WierszGodzinowy">
                         <Grid ColumnDefinitions="54,34,*,Auto" ColumnSpacing="6" RowDefinitions="Auto,Auto" Padding="0,12,0,0">
                             <Label Text="{Binding Godzina}" Style="{StaticResource TekstWiersza}" />
+                            <!-- [SZ] Ikona gotowa z ViewModelu: zna porę doby (w nocy księżyc) -->
                             <Label Grid.Column="1"
-                                   Text="{Binding KodPogody, Converter={StaticResource Ikona}}"
+                                   Text="{Binding Ikona}"
                                    FontSize="22"
                                    HorizontalOptions="Center"
                                    VerticalOptions="Center" />
