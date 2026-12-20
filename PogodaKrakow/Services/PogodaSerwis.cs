@@ -35,13 +35,16 @@ public class PogodaSerwis
 
     // [SZ] Adres dla wybranego miasta. Jedno zapytanie bierze current + hourly na dwa dni.
     // InvariantCulture, bo na polskim telefonie 50.06 zamieniłoby się w "50,06" i adres by się zepsuł.
-    private string Adres
+    private string Adres => $"v1/forecast?{Pozycja}{Parametry}";
+
+    // [AZ] Współrzędne wybranego miasta jako fragment adresu (wspólne dla obu zapytań).
+    private string Pozycja
     {
         get
         {
             var lat = _miasto.Teraz.Szerokosc.ToString("F4", CultureInfo.InvariantCulture);
             var lon = _miasto.Teraz.Dlugosc.ToString("F4", CultureInfo.InvariantCulture);
-            return $"v1/forecast?latitude={lat}&longitude={lon}{Parametry}";
+            return $"latitude={lat}&longitude={lon}";
         }
     }
 
@@ -57,4 +60,13 @@ public class PogodaSerwis
 
         return dane;
     }
+
+    // [AZ] Prognoza na 7 dni dla wybranego miasta. Osobne zapytanie (daily),
+    // bo wartości dzienne nie są częścią zapytania o bieżącą pogodę.
+    public Task<OdpowiedzDni?> PobierzDniAsync() =>
+        _http.GetFromJsonAsync<OdpowiedzDni>(
+            $"v1/forecast?{Pozycja}" +
+            "&daily=weather_code,temperature_2m_max,temperature_2m_min" +
+            "&forecast_days=7" +
+            "&timezone=auto");
 }

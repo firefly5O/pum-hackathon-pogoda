@@ -9,9 +9,14 @@ namespace PogodaKrakow.ViewModels;
 // Jeden wiersz listy godzinowej: godzina, kod pogody (ikona i opis robią konwertery), temperatura.
 public record WierszGodzinowy(string Godzina, int KodPogody, string Temperatura);
 
+// Jeden wiersz listy 7 dni: minimum (szare) i maksimum (ciemniejsze, większe) bez podpisów.
+public record WierszDnia(string Dzien, int KodPogody, string Minimum, string Maksimum);
+
 // [AZ] ViewModel strony „Prognoza". Pokazuje prognozę dla miasta wybranego w WybraneMiasto.
 public partial class PrognozaViewModel : ObservableObject
 {
+    private static readonly string[] SkrotyDni = { "Nd", "Pn", "Wt", "Śr", "Czw", "Pt", "Sob" };
+
     private readonly PogodaSerwis _serwis;
     private readonly WybraneMiasto _miasto;
 
@@ -26,6 +31,22 @@ public partial class PrognozaViewModel : ObservableObject
 
     [ObservableProperty]
     private List<WierszGodzinowy> _godziny = new();
+
+    [ObservableProperty]
+    private List<WierszDnia> _dni = new();
+
+    // Przełącznik Godziny | Dni. Domyślnie widać godziny (strona ustawia to przy każdym wejściu).
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PokazGodziny))]
+    private bool _pokazDni;
+
+    public bool PokazGodziny => !PokazDni;
+
+    [RelayCommand]
+    private void WybierzGodziny() => PokazDni = false;
+
+    [RelayCommand]
+    private void WybierzDni() => PokazDni = true;
 
     [ObservableProperty]
     private bool _isBusy;
@@ -57,13 +78,16 @@ public partial class PrognozaViewModel : ObservableObject
             {
                 // Inne miasto niż poprzednio: stara lista nie ma prawa zostać na ekranie.
                 Godziny = new();
+            Dni = new();
                 _kluczMiasta = miasto.Klucz;
             }
 
             var godzinowa = await _serwis.PobierzAsync();
             Godziny = ZlozGodziny(godzinowa);
+            var dzienna = await _serwis.PobierzDniAsync();
+            Dni = ZlozDni(dzienna);
 
-            if (Godziny.Count == 0)
+            if (Godziny.Count == 0 && Dni.Count == 0)
                 Komunikat = "Brak danych prognozy.";
         }
         catch (HttpRequestException)
@@ -108,6 +132,30 @@ public partial class PrognozaViewModel : ObservableObject
                 godzina.ToString("HH:mm", CultureInfo.InvariantCulture),
                 kod,
                 StopnieC(h.Temperatura[i])));
+        }
+
+        return wiersze;
+    }
+
+    // Dzienna prognoza: skrót dnia po polsku (jak na makiecie), pierwszy wiersz to „Dziś".
+    private static List<WierszDnia> ZlozDni(OdpowiedzDni? odp)
+    {
+        var d = odp?.Dzienna;
+        if (d is null)
+            return new List<WierszDnia>();
+
+        var wiersze = new List<WierszDnia>();
+        var ile = Math.Min(d.Czas.Count, Math.Min(d.Minimum.Count, d.Maksimum.Count));
+        for (var i = 0; i < ile; i++)
+        {
+            var dzien = i == 0
+                ? "Dziś"
+                : DateTime.TryParse(d.Czas[i], CultureInfo.InvariantCulture, DateTimeStyles.None, out var data)
+                    ? SkrotyDni[(int)data.DayOfWeek]
+                    : d.Czas[i];
+
+            var kod = d.KodPogody is { } kody && i < kody.Count ? kody[i] : -1;
+            wiersze.Add(new WierszDnia(dzien, kod, Stopnie(d.Minimum[i]), Stopnie(d.Maksimum[i])));
         }
 
         return wiersze;
