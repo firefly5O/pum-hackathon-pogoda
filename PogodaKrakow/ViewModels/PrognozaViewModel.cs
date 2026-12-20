@@ -67,21 +67,30 @@ public partial class PrognozaViewModel : ObservableObject
         if (IsBusy)
             return;
 
+        var miasto = _miasto.Teraz;
+        Zrodlo = $"Dane: Open-Meteo, prognoza dla: {miasto.Nazwa}.";
+
+        if (miasto.Klucz != _kluczMiasta)
+        {
+            // Inne miasto niż poprzednio: stara lista nie ma prawa zostać na ekranie.
+            Godziny = new();
+            Dni = new();
+            _kluczMiasta = miasto.Klucz;
+        }
+
+        // [SZ] Sieć sprawdzamy PRZED zapytaniem — tak samo jak na stronie głównej,
+        // inaczej użytkownik czeka 10 s na timeout, zanim zobaczy komunikat.
+        // Sprawdzenie jest PO podmianie miasta, żeby bez sieci nie została lista poprzedniego miasta.
+        if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
+        {
+            Komunikat = "Brak połączenia z internetem. Włącz Wi-Fi lub dane komórkowe i spróbuj ponownie.";
+            return;
+        }
+
         IsBusy = true;
         Komunikat = string.Empty;
         try
         {
-            var miasto = _miasto.Teraz;
-            Zrodlo = $"Dane: Open-Meteo, prognoza dla: {miasto.Nazwa}.";
-
-            if (miasto.Klucz != _kluczMiasta)
-            {
-                // Inne miasto niż poprzednio: stara lista nie ma prawa zostać na ekranie.
-                Godziny = new();
-            Dni = new();
-                _kluczMiasta = miasto.Klucz;
-            }
-
             var godzinowa = await _serwis.PobierzAsync();
             Godziny = ZlozGodziny(godzinowa);
             var dzienna = await _serwis.PobierzDniAsync();
