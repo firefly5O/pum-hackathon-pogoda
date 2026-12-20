@@ -38,6 +38,11 @@ public static class MauiProgram
         builder.Services.AddSingleton<PrognozaPage>();
         builder.Services.AddSingleton<OAplikacjiPage>();
 
+        // [DS] Wybor miasta
+        builder.Services.AddSingleton<MiastaSerwis>();
+        builder.Services.AddTransient<WyborMiastaViewModel>();
+        builder.Services.AddTransient<WyborMiastaPage>();
+
 #if DEBUG
         builder.Logging.AddDebug();
 #endif
