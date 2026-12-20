@@ -26,7 +26,7 @@
             </Border>
 
             <Border Style="{StaticResource Karta}">
-                <Label Text="Pogoda Kraków pokazuje aktualną pogodę w Krakowie i tłumaczy jej wartości mieszkańcowi, na przykład jak się ubrać."
+                <Label Text="Pogoda Kraków pokazuje aktualną pogodę w wybranym mieście i tłumaczy jej wartości mieszkańcowi, na przykład jak się ubrać."
                        FontSize="15" />
             </Border>
 
@@ -46,6 +46,10 @@
                 <VerticalStackLayout Spacing="6">
                     <Label Text="Dane pogodowe" FontSize="17" FontAttributes="Bold" />
                     <Label Text="Open-Meteo Forecast API (open-meteo.com), bez klucza. Dane na licencji CC BY 4.0."
+                           FontSize="14" />
+                    <Label Text="Wyszukiwanie miast: Open-Meteo Geocoding API (geocoding-api.open-meteo.com), bez klucza."
+                           FontSize="14" />
+                    <Label Text="Lokalizacja urządzenia używana tylko po naciśnięciu „Moja lokalizacja”."
                            FontSize="14" />
                     <Label Text="Progi w „Co to znaczy”" FontSize="17" FontAttributes="Bold"
                            Margin="0,10,0,0" />
