@@ -174,6 +174,14 @@ public partial class WyborMiastaViewModel : ObservableObject
             return;
         }
 
+        // Open-Meteo dla jednej litery zwraca pustą listę – zamiast mylącego "Nic nie znaleziono" podpowiadamy
+        if (tekst.Length < 2)
+        {
+            Wyniki.Clear();
+            Komunikat = "Wpisz co najmniej 2 litery";
+            return;
+        }
+
         try
         {
             // Czekamy chwilę – jeśli w tym czasie przyjdzie kolejna litera, token zostanie anulowany
