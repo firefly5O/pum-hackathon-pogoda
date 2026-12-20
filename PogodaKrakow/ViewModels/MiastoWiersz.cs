@@ -26,4 +26,8 @@ public partial class MiastoWiersz : ObservableObject
     // true = serce zamalowane na różowo, false = szary kontur
     [ObservableProperty]
     private bool czyUlubione;
+
+    // [SZ] Ostatni wiersz listy nie rysuje kreski pod sobą (kreska wisiałaby nad pustym miejscem).
+    [ObservableProperty]
+    private bool ostatni;
 }

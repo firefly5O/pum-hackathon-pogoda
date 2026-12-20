@@ -28,6 +28,9 @@ public partial class WyborMiastaViewModel : ObservableObject
         _miasta = miasta;
         _wybrane = wybrane;
         _lokalizacja = lokalizacja;
+
+        // [SZ] Pusta karta listy nie ma się pokazywać, więc strona musi wiedzieć, czy lista jest pusta.
+        Wyniki.CollectionChanged += (_, _) => OnPropertyChanged(nameof(JestLista));
     }
 
     /// <summary>Strona subskrybuje i pokazuje DisplayAlert (ViewModel nie zna UI).</summary>
@@ -38,7 +41,14 @@ public partial class WyborMiastaViewModel : ObservableObject
 
     // Tekst z pola szukania (TwoWay). Każda zmiana uruchamia OnTekstSzukaniaChanged.
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(JestTekst))]
     private string tekstSzukania = "";
+
+    // [SZ] Krzyżyk w polu szukania pokazuje się dopiero wtedy, gdy jest co czyścić.
+    public bool JestTekst => !string.IsNullOrEmpty(TekstSzukania);
+
+    // [SZ] Biała karta listy pojawia się dopiero wtedy, gdy są w niej miasta.
+    public bool JestLista => Wyniki.Count > 0;
 
     // Serce obok pola: false = różowe na białym (ekran 2), true = białe na różowym (ekran 3)
     [ObservableProperty]
@@ -47,20 +57,25 @@ public partial class WyborMiastaViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(MojaLokalizacjaCommand))]
+    [NotifyPropertyChangedFor(nameof(JestCoPokazac))]
     private bool isBusy;
 
     // "Nic nie znaleziono" – pokazywane pod nagłówkiem, bez okienka (to nie jest błąd)
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(JestKomunikat))]
+    [NotifyPropertyChangedFor(nameof(JestCoPokazac))]
     private string komunikat = "";
 
     public bool JestKomunikat => !string.IsNullOrEmpty(Komunikat);
 
+    // [SZ] Wiersz z kręciołkiem/komunikatem znika razem z odstępem, gdy nie ma czego pokazać.
+    public bool JestCoPokazac => IsBusy || JestKomunikat;
+
     public string Naglowek => FiltrUlubionych ? "Ulubione" : "Wyniki szukania";
 
-    // Dwie szare linijki na dole strony (stałe, jak na makiecie 69_wybor_miasta_final)
-    public string Podpowiedz => "Dotknij miasta, żeby je wybrać. ♡ zapisuje do ulubionych.";
-    public string PodpowiedzPrzyciski => "📍 moja lokalizacja · ♥ tylko ulubione";
+    // Dwie szare linijki na dole strony są w XAML (jak na makiecie 69_wybor_miasta_final):
+    // [SZ] oba serca muszą być rysowane, a tego nie da się zrobić zwykłym tekstem.
+    // [SZ] Druga linijka podpowiedzi jest zbudowana w XAML, bo serce musi być rysowane (♥ wychodzi jako emoji).
 
     // ---------- Reakcje na zmiany właściwości (metody partial z CommunityToolkit) ----------
 
@@ -71,6 +86,10 @@ public partial class WyborMiastaViewModel : ObservableObject
     partial void OnFiltrUlubionychChanged(bool value) => _ = OdswiezListeAsync();
 
     // ---------- Komendy ----------
+
+    /// <summary>[SZ] Krzyżyk w polu szukania: czyści tekst, lista wraca do stanu początkowego.</summary>
+    [RelayCommand]
+    private void Wyczysc() => TekstSzukania = "";
 
     /// <summary>Serce obok pola szukania: włącza/wyłącza filtr ulubionych.</summary>
     [RelayCommand]
@@ -268,8 +287,12 @@ public partial class WyborMiastaViewModel : ObservableObject
     private void UstawWyniki(List<MiastoWiersz> lista)
     {
         Wyniki.Clear();
-        foreach (var wiersz in lista)
-            Wyniki.Add(wiersz);
+        for (var i = 0; i < lista.Count; i++)
+        {
+            // [SZ] Kreska pod wierszem tylko wtedy, gdy niżej jest następne miasto.
+            lista[i].Ostatni = i == lista.Count - 1;
+            Wyniki.Add(lista[i]);
+        }
 
         Komunikat = lista.Count == 0 ? "Nic nie znaleziono" : "";
     }

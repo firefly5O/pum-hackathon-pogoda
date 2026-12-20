@@ -47,6 +47,16 @@ public static class MauiProgram
         builder.Logging.AddDebug();
 #endif
 
+#if ANDROID
+        // [SZ] Android rysuje pod polem tekstowym własną kreskę. Nasze pole siedzi w białej
+        // zaokrąglonej karcie, więc kreskę i wewnętrzny odstęp zdejmujemy.
+        Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("BezKreski", (handler, view) =>
+        {
+            handler.PlatformView.Background = null;
+            handler.PlatformView.SetPadding(0, 0, 0, 0);
+        });
+#endif
+
         return builder.Build();
     }
 }

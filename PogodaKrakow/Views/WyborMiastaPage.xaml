@@ -1,146 +1,239 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- [DS] Ekran "Wybierz miasto" (makieta: filtr wyłączony / filtr włączony – jedna strona, dwa stany).
-     Tylko wygląd: dane i komendy są w WyborMiastaViewModel. -->
+     Tylko wygląd: dane i komendy są w WyborMiastaViewModel.
+     [SZ] Wygląd doprowadzony do reszty aplikacji: białe zaokrąglone karty zamiast kwadratów,
+     serca rysowane (Path) zamiast znaków ♥ ♡, które Android zamienia na czerwone emoji. -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:PogodaKrakow.ViewModels"
+             xmlns:conv="clr-namespace:PogodaKrakow.Converters"
              x:Class="PogodaKrakow.Views.WyborMiastaPage"
              x:DataType="vm:WyborMiastaViewModel"
              Title="Wybierz miasto">
 
     <ContentPage.Resources>
         <!-- Kolory z makiety -->
-        <Color x:Key="Rozowy">#E0526E</Color>
-        <Color x:Key="SzaryKontur">#9AA3AE</Color>
+        <Color x:Key="Rozowy">#D94F70</Color>
+        <Color x:Key="SzaryKontur">#C9D2DE</Color>
+
+        <conv:Odwrotnosc x:Key="Odwrotnosc" />
+
+        <!-- [SZ] Kształt serca rysowany wektorowo: ten sam w wierszu i na przycisku filtra -->
+        <x:String x:Key="KsztaltSerca">M 12 21 C 4.5 15.4 1.5 11.6 1.5 7.8 C 1.5 4.6 4 2 7.2 2 C 9.1 2 10.9 3 12 4.6 C 13.1 3 14.9 2 16.8 2 C 20 2 22.5 4.6 22.5 7.8 C 22.5 11.6 19.5 15.4 12 21 Z</x:String>
+
+        <!-- [SZ] Okrągły biały przycisk obok pola szukania -->
+        <Style x:Key="OkraglyPrzycisk" TargetType="Border">
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource KartaJasna}, Dark={StaticResource KartaCiemna}}" />
+            <Setter Property="Stroke" Value="Transparent" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 24" />
+            <Setter Property="WidthRequest" Value="48" />
+            <Setter Property="HeightRequest" Value="48" />
+        </Style>
     </ContentPage.Resources>
 
-    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto"
-          Padding="16"
+    <Grid RowDefinitions="Auto,Auto,*,Auto"
+          Padding="20,16"
           RowSpacing="12">
 
         <!-- Wiersz 0: pole szukania + 📍 + serce-filtr -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
 
-            <!-- Text TwoWay: każda litera trafia do ViewModelu (szukanie z opóźnieniem 0,4 s) -->
-            <SearchBar Grid.Column="0"
-                       Placeholder="Szukaj miasta..."
-                       Text="{Binding TekstSzukania, Mode=TwoWay}" />
+            <!-- [SZ] Pole szukania jako biała zaokrąglona karta, jak wszystkie karty w aplikacji -->
+            <Border Grid.Column="0"
+                    Style="{StaticResource Karta}"
+                    StrokeShape="RoundRectangle 24"
+                    Padding="16,0"
+                    HeightRequest="48">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <!-- [SZ] Lupa rysowana, a nie emoji: emoji jest kolorowe i nie pasuje do pola -->
+                    <Path Data="M 8 1.5 A 6.5 6.5 0 1 0 8 14.5 A 6.5 6.5 0 1 0 8 1.5 M 12.8 12.8 L 17.5 17.5"
+                          Stroke="{AppThemeBinding Light={StaticResource TekstDrugi}, Dark={StaticResource TekstDrugiCiemny}}"
+                          StrokeThickness="1.8"
+                          StrokeLineCap="Round"
+                          Fill="Transparent"
+                          Aspect="Uniform"
+                          WidthRequest="18" HeightRequest="18"
+                          VerticalOptions="Center" />
+
+                    <!-- Text TwoWay: każda litera trafia do ViewModelu (szukanie z opóźnieniem 0,4 s) -->
+                    <Entry Grid.Column="1"
+                           Text="{Binding TekstSzukania, Mode=TwoWay}"
+                           Placeholder="Szukaj miasta…"
+                           FontSize="15"
+                           ReturnType="Search"
+                           BackgroundColor="Transparent"
+                           VerticalOptions="Center" />
+
+                    <!-- [SZ] Krzyżyk czyści pole; widoczny tylko wtedy, gdy coś jest wpisane -->
+                    <Label Grid.Column="2"
+                           Text="✕"
+                           FontSize="15"
+                           TextColor="{AppThemeBinding Light={StaticResource TekstDrugi}, Dark={StaticResource TekstDrugiCiemny}}"
+                           VerticalOptions="Center"
+                           IsVisible="{Binding JestTekst}">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding WyczyscCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                </Grid>
+            </Border>
 
             <!-- 📍 moja lokalizacja: ustawia miasto z GPS i zamyka stronę -->
-            <Button Grid.Column="1"
-                    Text="📍"
-                    FontSize="20"
-                    WidthRequest="48"
-                    HeightRequest="48"
-                    CornerRadius="24"
-                    Padding="0"
-                    BackgroundColor="White"
-                    Command="{Binding MojaLokalizacjaCommand}" />
+            <Border Grid.Column="1" Style="{StaticResource OkraglyPrzycisk}">
+                <Label Text="📍" FontSize="19"
+                       HorizontalOptions="Center" VerticalOptions="Center" />
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding MojaLokalizacjaCommand}" />
+                </Border.GestureRecognizers>
+            </Border>
 
             <!-- Serce zawsze zamalowane. Wyłączony filtr: różowe na białym; włączony: białe na różowym -->
-            <Button Grid.Column="2"
-                    Text="♥"
-                    FontSize="22"
-                    WidthRequest="48"
-                    HeightRequest="48"
-                    CornerRadius="24"
-                    Padding="0"
-                    BackgroundColor="White"
-                    TextColor="{StaticResource Rozowy}"
-                    Command="{Binding PrzelaczFiltrCommand}">
-                <Button.Triggers>
-                    <DataTrigger TargetType="Button" Binding="{Binding FiltrUlubionych}" Value="True">
+            <Border Grid.Column="2" Style="{StaticResource OkraglyPrzycisk}">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding FiltrUlubionych}" Value="True">
                         <Setter Property="BackgroundColor" Value="{StaticResource Rozowy}" />
-                        <Setter Property="TextColor" Value="White" />
                     </DataTrigger>
-                </Button.Triggers>
-            </Button>
+                </Border.Triggers>
+                <Path Data="{StaticResource KsztaltSerca}"
+                      Fill="{StaticResource Rozowy}"
+                      Aspect="Uniform"
+                      WidthRequest="24" HeightRequest="22"
+                      HorizontalOptions="Center" VerticalOptions="Center">
+                    <Path.Triggers>
+                        <DataTrigger TargetType="Path"
+                                     Binding="{Binding Source={RelativeSource AncestorType={x:Type vm:WyborMiastaViewModel}}, Path=FiltrUlubionych, x:DataType=vm:WyborMiastaViewModel}"
+                                     Value="True">
+                            <Setter Property="Fill" Value="White" />
+                        </DataTrigger>
+                    </Path.Triggers>
+                </Path>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding PrzelaczFiltrCommand}" />
+                </Border.GestureRecognizers>
+            </Border>
         </Grid>
 
         <!-- Wiersz 1: nagłówek "Wyniki szukania" / "Ulubione" -->
         <Label Grid.Row="1"
                Text="{Binding Naglowek}"
-               FontAttributes="Bold"
-               TextColor="Gray" />
+               Style="{StaticResource EtykietaDanej}"
+               HorizontalOptions="Start"
+               Margin="4,0,0,0"
+               IsVisible="{Binding JestLista}" />
 
-        <!-- Wiersz 2: kręciołek albo "Nic nie znaleziono" -->
-        <VerticalStackLayout Grid.Row="2">
+        <!-- Wiersz 2: lista miast w jednej białej karcie.
+             [SZ] Kręciołek i komunikat leżą w TYM SAMYM wierszu co lista (nigdy nie ma ich razem),
+             dzięki czemu pod nagłówkiem nie zostaje pusty pasek, gdy nie ma czego pokazać. -->
+        <VerticalStackLayout Grid.Row="2" IsVisible="{Binding JestCoPokazac}">
             <ActivityIndicator IsRunning="{Binding IsBusy}"
                                IsVisible="{Binding IsBusy}"
                                HorizontalOptions="Center" />
             <Label Text="{Binding Komunikat}"
                    IsVisible="{Binding JestKomunikat}"
-                   HorizontalOptions="Center"
-                   TextColor="Gray" />
+                   Style="{StaticResource Podpis}"
+                   HorizontalOptions="Center" />
         </VerticalStackLayout>
 
-        <!-- Wiersz 3: lista miast -->
-        <CollectionView Grid.Row="3"
-                        ItemsSource="{Binding Wyniki}"
-                        SelectionMode="None">
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="vm:MiastoWiersz">
-                    <!-- Serce i reszta wiersza mają OSOBNE gesty (nie zagnieżdżone),
-                         żeby dotknięcie serca nie wybierało miasta i nie zamykało strony -->
-                    <Grid ColumnDefinitions="44,*,Auto"
-                          Padding="8,14"
-                          BackgroundColor="{AppThemeBinding Light=White, Dark=#1E1E1E}">
+        <Border Grid.Row="2"
+                Style="{StaticResource Karta}"
+                Padding="0,4"
+                VerticalOptions="Start"
+                IsVisible="{Binding JestLista}">
+            <CollectionView ItemsSource="{Binding Wyniki}"
+                            SelectionMode="None">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:MiastoWiersz">
+                        <!-- Serce i reszta wiersza mają OSOBNE gesty (nie zagnieżdżone),
+                             żeby dotknięcie serca nie wybierało miasta i nie zamykało strony -->
+                        <Grid ColumnDefinitions="52,*,Auto"
+                              RowDefinitions="Auto,Auto"
+                              Padding="0,2">
 
-                        <!-- Serce w wierszu: ♡ szare = nie ulubione, ♥ różowe = ulubione -->
-                        <Label Grid.Column="0"
-                               Text="♡"
-                               FontSize="22"
-                               TextColor="{StaticResource SzaryKontur}"
-                               HorizontalTextAlignment="Center"
-                               VerticalTextAlignment="Center">
-                            <Label.Triggers>
-                                <DataTrigger TargetType="Label" Binding="{Binding CzyUlubione}" Value="True">
-                                    <Setter Property="Text" Value="♥" />
-                                    <Setter Property="TextColor" Value="{StaticResource Rozowy}" />
-                                </DataTrigger>
-                            </Label.Triggers>
-                            <Label.GestureRecognizers>
-                                <!-- Komenda jest w ViewModelu strony, dlatego RelativeSource;
-                                     sam wiersz idzie jako parametr -->
-                                <TapGestureRecognizer
-                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:WyborMiastaViewModel}}, Path=PrzelaczUlubioneCommand, x:DataType=vm:WyborMiastaViewModel}"
-                                    CommandParameter="{Binding .}" />
-                            </Label.GestureRecognizers>
-                        </Label>
+                            <!-- Serce w wierszu: szary kontur = nie ulubione, różowe pełne = ulubione -->
+                            <Path Grid.Column="0"
+                                  Data="{StaticResource KsztaltSerca}"
+                                  Fill="Transparent"
+                                  Stroke="{StaticResource SzaryKontur}"
+                                  StrokeThickness="1.8"
+                                  Aspect="Uniform"
+                                  WidthRequest="22" HeightRequest="20"
+                                  HorizontalOptions="Center" VerticalOptions="Center">
+                                <Path.Triggers>
+                                    <DataTrigger TargetType="Path" Binding="{Binding CzyUlubione}" Value="True">
+                                        <Setter Property="Fill" Value="{StaticResource Rozowy}" />
+                                        <Setter Property="Stroke" Value="{StaticResource Rozowy}" />
+                                    </DataTrigger>
+                                </Path.Triggers>
+                                <Path.GestureRecognizers>
+                                    <!-- Komenda jest w ViewModelu strony, dlatego RelativeSource;
+                                         sam wiersz idzie jako parametr -->
+                                    <TapGestureRecognizer
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:WyborMiastaViewModel}}, Path=PrzelaczUlubioneCommand, x:DataType=vm:WyborMiastaViewModel}"
+                                        CommandParameter="{Binding .}" />
+                                </Path.GestureRecognizers>
+                            </Path>
 
-                        <!-- Nazwa + kraj: dotknięcie wybiera miasto i wraca -->
-                        <Grid Grid.Column="1" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto">
-                            <Label Grid.Column="0"
-                                   Text="{Binding Nazwa}"
-                                   FontSize="18"
-                                   FontAttributes="Bold"
-                                   VerticalTextAlignment="Center" />
-                            <Label Grid.Column="1"
-                                   Text="{Binding Kraj}"
-                                   FontSize="14"
-                                   TextColor="Gray"
-                                   VerticalTextAlignment="Center" />
-                            <Grid.GestureRecognizers>
-                                <TapGestureRecognizer
-                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:WyborMiastaViewModel}}, Path=WybierzCommand, x:DataType=vm:WyborMiastaViewModel}"
-                                    CommandParameter="{Binding .}" />
-                            </Grid.GestureRecognizers>
+                            <!-- Nazwa + kraj: dotknięcie wybiera miasto i wraca -->
+                            <Grid Grid.Column="1" Grid.ColumnSpan="2"
+                                  ColumnDefinitions="*,Auto"
+                                  Padding="0,15"
+                                  BackgroundColor="Transparent">
+                                <Label Grid.Column="0"
+                                       Text="{Binding Nazwa}"
+                                       FontSize="17"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource Granat}, Dark={StaticResource TekstCiemny}}"
+                                       VerticalTextAlignment="Center" />
+                                <Label Grid.Column="1"
+                                       Text="{Binding Kraj}"
+                                       Style="{StaticResource Podpis}"
+                                       Margin="0,0,20,0"
+                                       VerticalTextAlignment="Center" />
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:WyborMiastaViewModel}}, Path=WybierzCommand, x:DataType=vm:WyborMiastaViewModel}"
+                                        CommandParameter="{Binding .}" />
+                                </Grid.GestureRecognizers>
+                            </Grid>
+
+                            <!-- [SZ] Kreska tylko między miastami: pod ostatnim znika -->
+                            <BoxView Grid.Row="1" Grid.ColumnSpan="3"
+                                     Style="{StaticResource Linia}"
+                                     Margin="52,0,20,0"
+                                     IsVisible="{Binding Ostatni, Converter={StaticResource Odwrotnosc}}" />
                         </Grid>
-                    </Grid>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Border>
 
-        <!-- Wiersz 4: dwie szare linijki z podpowiedzią (jak na makiecie) -->
-        <VerticalStackLayout Grid.Row="4" Spacing="6">
-            <Label Text="{Binding Podpowiedz}"
-                   FontSize="13"
-                   TextColor="Gray"
-                   HorizontalTextAlignment="Center" />
-            <Label Text="{Binding PodpowiedzPrzyciski}"
-                   FontSize="13"
-                   TextColor="Gray"
-                   HorizontalTextAlignment="Center" />
+        <!-- Wiersz 3: dwie szare linijki z podpowiedzią (jak na makiecie).
+             [SZ] W drugiej linijce serce jest rysowane, a nie znakiem ♥, który Android
+             zamienia na czerwone emoji — kolor nie zgadzał się z sercami na liście. -->
+        <VerticalStackLayout Grid.Row="3" Spacing="8">
+            <!-- [SZ] Serce w tekście też rysowane: znak ♡ z czcionki jest cienki i wygląda inaczej niż nasze serca -->
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="5">
+                <Label Text="Dotknij miasta, żeby je wybrać." Style="{StaticResource Podpis}" VerticalOptions="Center" />
+                <!-- [SZ] Kolor dokładnie taki jak tekst obok: jasnoszary kontur ginął na tle strony -->
+                <Path Data="{StaticResource KsztaltSerca}"
+                      Fill="Transparent"
+                      Stroke="{AppThemeBinding Light={StaticResource TekstDrugi}, Dark={StaticResource TekstDrugiCiemny}}"
+                      StrokeThickness="2"
+                      Aspect="Uniform"
+                      WidthRequest="13" HeightRequest="12"
+                      VerticalOptions="Center" />
+                <Label Text="zapisuje do ulubionych." Style="{StaticResource Podpis}" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="5">
+                <Label Text="📍 moja lokalizacja  ·" Style="{StaticResource Podpis}" VerticalOptions="Center" />
+                <Path Data="{StaticResource KsztaltSerca}"
+                      Fill="{StaticResource Rozowy}"
+                      Aspect="Uniform"
+                      WidthRequest="13" HeightRequest="12"
+                      VerticalOptions="Center" />
+                <Label Text="tylko ulubione" Style="{StaticResource Podpis}" VerticalOptions="Center" />
+            </HorizontalStackLayout>
         </VerticalStackLayout>
     </Grid>
 </ContentPage>
