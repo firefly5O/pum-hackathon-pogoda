@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- [DS] Ekran "Wybierz miasto" (makieta: filtr wyłączony / filtr włączony – jedna strona, dwa stany).
+     Tylko wygląd: dane i komendy są w WyborMiastaViewModel. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PogodaKrakow.ViewModels"
+             x:Class="PogodaKrakow.Views.WyborMiastaPage"
+             x:DataType="vm:WyborMiastaViewModel"
+             Title="Wybierz miasto">
+
+    <ContentPage.Resources>
+        <!-- Kolory z makiety -->
+        <Color x:Key="Rozowy">#E0526E</Color>
+        <Color x:Key="SzaryKontur">#9AA3AE</Color>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto"
+          Padding="16"
+          RowSpacing="12">
+
+        <!-- Wiersz 0: pole szukania + serce-filtr -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+
+            <!-- Text TwoWay: każda litera trafia do ViewModelu (szukanie z opóźnieniem 0,4 s) -->
+            <SearchBar Grid.Column="0"
+                       Placeholder="Szukaj miasta..."
+                       Text="{Binding TekstSzukania, Mode=TwoWay}" />
+
+            <!-- Serce zawsze zamalowane. Wyłączony filtr: różowe na białym; włączony: białe na różowym -->
+            <Button Grid.Column="1"
+                    Text="♥"
+                    FontSize="22"
+                    WidthRequest="48"
+                    HeightRequest="48"
+                    CornerRadius="24"
+                    Padding="0"
+                    BackgroundColor="White"
+                    TextColor="{StaticResource Rozowy}"
+                    Command="{Binding PrzelaczFiltrCommand}">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding FiltrUlubionych}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Rozowy}" />
+                        <Setter Property="TextColor" Value="White" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+        </Grid>
+
+        <!-- Wiersz 1: nagłówek "Wyniki szukania" / "Ulubione" -->
+        <Label Grid.Row="1"
+               Text="{Binding Naglowek}"
+               FontAttributes="Bold"
+               TextColor="Gray" />
+
+        <!-- Wiersz 2: kręciołek albo "Nic nie znaleziono" -->
+        <VerticalStackLayout Grid.Row="2">
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               HorizontalOptions="Center" />
+            <Label Text="{Binding Komunikat}"
+                   IsVisible="{Binding JestKomunikat}"
+                   HorizontalOptions="Center"
+                   TextColor="Gray" />
+        </VerticalStackLayout>
+
+        <!-- Wiersz 3: lista miast -->
+        <CollectionView Grid.Row="3"
+                        ItemsSource="{Binding Wyniki}"
+                        SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:MiastoWiersz">
+                    <!-- Serce i reszta wiersza mają OSOBNE gesty (nie zagnieżdżone),
+                         żeby dotknięcie serca nie wybierało miasta i nie zamykało strony -->
+                    <Grid ColumnDefinitions="44,*,Auto"
+                          Padding="8,14"
+                          BackgroundColor="{AppThemeBinding Light=White, Dark=#1E1E1E}">
+
+                        <!-- Serce w wierszu: ♡ szare = nie ulubione, ♥ różowe = ulubione -->
+                        <Label Grid.Column="0"
+                               Text="♡"
+                               FontSize="22"
+                               TextColor="{StaticResource SzaryKontur}"
+                               HorizontalTextAlignment="Center"
+                               VerticalTextAlignment="Center">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding CzyUlubione}" Value="True">
+                                    <Setter Property="Text" Value="♥" />
+                                    <Setter Property="TextColor" Value="{StaticResource Rozowy}" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                            <Label.GestureRecognizers>
+                                <!-- Komenda jest w ViewModelu strony, dlatego RelativeSource;
+                                     sam wiersz idzie jako parametr -->
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:WyborMiastaViewModel}}, Path=PrzelaczUlubioneCommand, x:DataType=vm:WyborMiastaViewModel}"
+                                    CommandParameter="{Binding .}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+
+                        <!-- Nazwa + kraj: dotknięcie wybiera miasto i wraca -->
+                        <Grid Grid.Column="1" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0"
+                                   Text="{Binding Nazwa}"
+                                   FontSize="18"
+                                   FontAttributes="Bold"
+                                   VerticalTextAlignment="Center" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding Kraj}"
+                                   FontSize="14"
+                                   TextColor="Gray"
+                                   VerticalTextAlignment="Center" />
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:WyborMiastaViewModel}}, Path=WybierzCommand, x:DataType=vm:WyborMiastaViewModel}"
+                                    CommandParameter="{Binding .}" />
+                            </Grid.GestureRecognizers>
+                        </Grid>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Wiersz 4: dwie szare linijki z podpowiedzią (jak na makiecie) -->
+        <VerticalStackLayout Grid.Row="4" Spacing="6">
+            <Label Text="{Binding Podpowiedz}"
+                   FontSize="13"
+                   TextColor="Gray"
+                   HorizontalTextAlignment="Center" />
+            <Label Text="{Binding PodpowiedzPrzyciski}"
+                   FontSize="13"
+                   TextColor="Gray"
+                   HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>
