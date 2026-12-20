@@ -21,6 +21,7 @@ public static class MauiProgram
             });
 
         // Serwis danych (jeden HttpClient na całą aplikację).
+        builder.Services.AddSingleton<WybraneMiasto>();
         builder.Services.AddSingleton<PamiecPogody>();
         builder.Services.AddSingleton<PogodaSerwis>();
         builder.Services.AddSingleton<MotywSerwis>();

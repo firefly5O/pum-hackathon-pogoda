@@ -6,12 +6,21 @@ namespace PogodaKrakow.Services;
 
 // [SZ] Część B: „Ostatni wynik bez sieci".
 // Po każdym udanym pobraniu zapisuję odpowiedź w Preferences (mały JSON).
+// Każde miasto ma własny zapis - klucz bierze się z nazwy i współrzędnych,
+// więc po przełączeniu miasta bez sieci widać dane tego miasta, a nie poprzedniego.
 // Gdy internetu nie ma, aplikacja pokazuje ten zapis razem z godziną,
 // o której został zrobiony - dzięki temu użytkownik widzi, że dane nie są świeże.
 public class PamiecPogody
 {
-    private const string KluczDane = "ostatnia_pogoda";
-    private const string KluczCzas = "ostatnia_pogoda_zapisano";
+    private readonly WybraneMiasto _miasto;
+
+    public PamiecPogody(WybraneMiasto miasto)
+    {
+        _miasto = miasto;
+    }
+
+    private string KluczDane => $"ostatnia_pogoda_{_miasto.Teraz.Klucz}";
+    private string KluczCzas => $"ostatnia_pogoda_zapisano_{_miasto.Teraz.Klucz}";
 
     public void Zapisz(PogodaTeraz teraz)
     {

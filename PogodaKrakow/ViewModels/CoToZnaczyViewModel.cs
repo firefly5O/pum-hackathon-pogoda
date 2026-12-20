@@ -15,10 +15,22 @@ public partial class CoToZnaczyViewModel : ObservableObject
     private readonly PogodaSerwis _serwis;
     private readonly PamiecPogody _pamiec;
 
-    public CoToZnaczyViewModel(PogodaSerwis serwis, PamiecPogody pamiec)
+    // [SZ] Wybrane miasto - jego nazwa stoi u góry strony.
+    private readonly WybraneMiasto _miasto;
+
+    public CoToZnaczyViewModel(PogodaSerwis serwis, PamiecPogody pamiec, WybraneMiasto miasto)
     {
         _serwis = serwis;
         _pamiec = pamiec;
+        _miasto = miasto;
+
+        // [SZ] Po zmianie miasta zmieniam nazwę i pobieram dane nowego miasta.
+        NazwaMiasta = _miasto.Teraz.Nazwa;
+        _miasto.Zmienilo += async (_, _) =>
+        {
+            NazwaMiasta = _miasto.Teraz.Nazwa;
+            await OdswiezCommand.ExecuteAsync(null);
+        };
 
         // [DS] Kolory progów ustawiamy z kodu, więc po zmianie motywu trzeba je wybrać ponownie.
         if (Application.Current is { } aplikacja)
@@ -55,6 +67,10 @@ public partial class CoToZnaczyViewModel : ObservableObject
 
     [ObservableProperty]
     private string stareDaneTekst = string.Empty;
+
+    // [SZ] Nazwa miasta, dla którego są te wartości - żeby było widać, czyja to pogoda.
+    [ObservableProperty]
+    private string nazwaMiasta = WybraneMiasto.Domyslne.Nazwa;
 
     [ObservableProperty]
     private string temperaturaTekst = "--";

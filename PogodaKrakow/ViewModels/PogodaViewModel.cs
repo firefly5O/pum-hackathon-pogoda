@@ -13,10 +13,22 @@ public partial class PogodaViewModel : ObservableObject
     // [SZ] Część B „Ostatni wynik bez sieci": pamięć ostatniego udanego pomiaru.
     private readonly PamiecPogody _pamiec;
 
-    public PogodaViewModel(PogodaSerwis serwis, PamiecPogody pamiec)
+    // [SZ] Wybrane miasto - stąd nazwa w nagłówku i powiadomienie o zmianie.
+    private readonly WybraneMiasto _miasto;
+
+    public PogodaViewModel(PogodaSerwis serwis, PamiecPogody pamiec, WybraneMiasto miasto)
     {
         _serwis = serwis;
         _pamiec = pamiec;
+        _miasto = miasto;
+
+        // [SZ] Po wybraniu innego miasta zmieniam nazwę i od razu pobieram jego pogodę.
+        NazwaMiasta = _miasto.Teraz.Nazwa;
+        _miasto.Zmienilo += async (_, _) =>
+        {
+            NazwaMiasta = _miasto.Teraz.Nazwa;
+            await OdswiezCommand.ExecuteAsync(null);
+        };
 
         // [DS] Kolory progów ustawiamy z kodu, więc po zmianie motywu trzeba je wybrać ponownie.
         if (Application.Current is { } aplikacja)
@@ -39,6 +51,10 @@ public partial class PogodaViewModel : ObservableObject
     // RefreshView sam ustawia ją na true przy przeciągnięciu, a my zerujemy ją po pobraniu.
     [ObservableProperty]
     private bool isRefreshing;
+
+    // [SZ] Nazwa miasta w nagłówku strony (przycisk otwierający wybór miasta).
+    [ObservableProperty]
+    private string nazwaMiasta = WybraneMiasto.Domyslne.Nazwa;
 
     [ObservableProperty]
     private string temperaturaTekst = "--";
@@ -142,8 +158,8 @@ public partial class PogodaViewModel : ObservableObject
         TemperaturaTekst = $"{teraz.Temperatura:0.0} °C";
         WiatrTekst = $"{teraz.Wiatr:0.0} m/s";
         OpadyTekst = teraz.Opady is double opady
-            ? $"Opady: {opady:0.0} mm"
-            : "Opady: brak danych";
+            ? $"{opady:0.0} mm"
+            : "brak danych";
         KodPogody = teraz.KodPogody;
 
         CzasPomiaru = DateTime.TryParse(teraz.Czas, CultureInfo.InvariantCulture, DateTimeStyles.None, out var czas)
@@ -178,6 +194,26 @@ public partial class PogodaViewModel : ObservableObject
 
         return true;
     }
+
+    // [SZ] Dotknięcie nazwy miasta otwiera stronę wyboru miasta (robi ją Dmytro).
+    // Dopóki jej nie ma w projekcie, Shell nie zna trasy - wtedy tylko informuję.
+    [RelayCommand]
+    private async Task ZmienMiastoAsync()
+    {
+        try
+        {
+            await Shell.Current.GoToAsync("wybormiasta");
+        }
+        catch (Exception)
+        {
+            await Shell.Current.DisplayAlert("Wybór miasta",
+                "Ta strona jest jeszcze w przygotowaniu.", "OK");
+        }
+    }
+
+    // [SZ] Przejście na zakładkę z prognozą (otwiera się na „Godziny").
+    [RelayCommand]
+    private Task PokazPrognozeAsync() => Shell.Current.GoToAsync("//PrognozaPage");
 
     private void ZglosBlad(string komunikat)
     {
