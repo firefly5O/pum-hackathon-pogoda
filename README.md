@@ -1,6 +1,6 @@
 # Pogoda Kraków
 
-Aplikacja MAUI pokazująca aktualną pogodę w Krakowie z Open-Meteo i wyjaśniająca ją mieszkańcowi.
+Aplikacja MAUI pokazująca aktualną pogodę w wybranym mieście z Open-Meteo i wyjaśniająca ją mieszkańcowi.
 
 Projekt na przedmiot *Programowanie urządzeń mobilnych w C#*, UKEN 2026/27, hackathon spotkania 9-10.
 
@@ -12,15 +12,26 @@ Projekt na przedmiot *Programowanie urządzeń mobilnych w C#*, UKEN 2026/27, ha
 
 ## Co robi
 
-- **Pogoda teraz** — temperatura, wiatr, czas i ikona pogody; „Odśwież".
-- **Co to znaczy** — porównanie z progami IMGW (temperatura i wiatr), krótka rada dla mieszkańca.
-- **Prognoza** — temperatura na najbliższe godziny.
+- **Pogoda teraz** — temperatura, opis pogody słowami, ikona zależna od pory doby, wiatr i opady;
+  „Odśwież" albo pociągnięcie w dół. Nazwa miasta u góry otwiera wybór miasta.
+- **Co to znaczy** — porównanie z progami IMGW (temperatura i wiatr), krótka rada dla mieszkańca
+  i zdanie o tym, skąd próg pochodzi.
+- **Wybierz miasto** — szukanie miasta w API, ulubione miasta zapisane na telefonie
+  i przycisk „Moja lokalizacja" (pogoda dla miejsca, w którym jesteśmy).
+- **Prognoza** — dwie zakładki: **Godziny** (od najbliższej godziny) i **Dni** (7 dni, minimum i maksimum).
 - **O aplikacji** — zespół, źródła danych, licencje, przełącznik ciemnego motywu.
+
+Dodatkowo: kolor wartości według progów, ostatni wynik zapamiętany dla każdego miasta
+(bez internetu aplikacja pokazuje go razem z informacją, z której godziny pochodzi)
+oraz komunikaty przy braku sieci i błędach serwera.
 
 ## Dane
 
 - **Pogoda:** Open-Meteo Forecast, bez klucza. Licencja: CC BY 4.0.
-- **Progi na „Co to znaczy":** ostrzeżenia meteorologiczne IMGW.
+- **Szukanie miast:** Open-Meteo Geocoding, bez klucza.
+- **Progi na „Co to znaczy":** ostrzeżenia meteorologiczne IMGW. Szeroki przedział komfortu
+  podzieliliśmy sami na 10 i 18 °C — jest to napisane wprost na ekranie.
+- **Lokalizacja telefonu:** używana tylko po naciśnięciu „Moja lokalizacja".
 
 ## Technologie
 
