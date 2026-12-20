@@ -72,6 +72,10 @@ public partial class PogodaViewModel : ObservableObject
     [ObservableProperty]
     private int? kodPogody;
 
+    // [SZ] Ikona gotowa z ViewModelu, bo zna porę doby (is_day): w nocy księżyc zamiast słońca.
+    [ObservableProperty]
+    private string ikona = "❔";
+
     // [SZ] Widoczne tylko wtedy, gdy pokazujemy zapis z pamięci, a nie świeże dane.
     [ObservableProperty]
     private bool stareDane;
@@ -161,6 +165,9 @@ public partial class PogodaViewModel : ObservableObject
             ? $"{opady:0.0} mm"
             : "brak danych";
         KodPogody = teraz.KodPogody;
+
+        // [SZ] is_day: 1 = dzień, 0 = noc; brak wartości traktujemy jak dzień.
+        Ikona = Converters.KodPogodyNaIkone.Dla(teraz.KodPogody, teraz.Dzien != 0);
 
         CzasPomiaru = DateTime.TryParse(teraz.Czas, CultureInfo.InvariantCulture, DateTimeStyles.None, out var czas)
             ? $"Pomiar z godziny {czas:HH:mm}"

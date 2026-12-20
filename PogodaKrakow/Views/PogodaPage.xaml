@@ -11,7 +11,6 @@
     <!-- Konwertery kodu WMO: opis słowny i ikona (emoji), dostępne tylko na tej stronie -->
     <ContentPage.Resources>
         <conv:KodPogodyNaOpis x:Key="KodPogodyNaOpis" />
-        <conv:KodPogodyNaIkone x:Key="Ikona" />
     </ContentPage.Resources>
 
     <!-- RefreshView: pociągnięcie w dół wywołuje tę samą komendę co przycisk.
@@ -75,7 +74,7 @@
 
                         <!-- [SZ] Ikona nad liczba, zeby temperatura stala dokladnie na srodku karty.
                              Obok liczby przesuwala ja w lewo. -->
-                        <Label Text="{Binding KodPogody, Converter={StaticResource Ikona}}"
+                        <Label Text="{Binding Ikona}"
                                FontSize="44"
                                HorizontalOptions="Center" />
 

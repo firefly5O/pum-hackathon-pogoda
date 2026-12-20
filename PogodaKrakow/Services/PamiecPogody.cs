@@ -67,7 +67,7 @@ public record ZapisanaPogoda(PogodaTeraz Dane, DateTime Zapisano)
     // Trzymam je tutaj, bo korzystają z niego obie strony.
     public string Opis => Zapisano == DateTime.MinValue
         ? "Brak sieci. Pokazujemy ostatnie zapisane dane."
-        : $"Brak sieci. Dane z {Zapisano:HH:mm}, {Wiek}.";
+        : $"Brak sieci. Dane z {Zapisano:HH:mm}, {Wiek.TrimEnd('.')}.";
 
     private string Wiek
     {
