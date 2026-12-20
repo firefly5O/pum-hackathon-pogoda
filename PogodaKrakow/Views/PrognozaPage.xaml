@@ -9,48 +9,70 @@
 
     <ContentPage.Resources>
         <conv:KodPogodyNaIkone x:Key="Ikona" />
+        <conv:KodPogodyNaOpis x:Key="Opis" />
+
+        <!-- Tekst wiersza (godzina albo dzień) -->
+        <Style x:Key="TekstWiersza" TargetType="Label">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Granat}, Dark={StaticResource TekstCiemny}}" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+
+        <!-- Opis słowny pogody: środek kolumny, może zająć dwie linie -->
+        <Style x:Key="OpisWiersza" TargetType="Label" BasedOn="{StaticResource Podpis}">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="HorizontalTextAlignment" Value="Center" />
+            <Setter Property="VerticalOptions" Value="Center" />
+            <Setter Property="LineBreakMode" Value="WordWrap" />
+        </Style>
+
+        <!-- Minimum: szare i mniejsze -->
+        <Style x:Key="MinTemperatura" TargetType="Label" BasedOn="{StaticResource Podpis}">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="HorizontalTextAlignment" Value="End" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+
+        <!-- Maksimum / temperatura: ciemniejsze, większe, pogrubione -->
+        <Style x:Key="MaxTemperatura" TargetType="Label">
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Granat}, Dark={StaticResource TekstCiemny}}" />
+            <Setter Property="HorizontalTextAlignment" Value="End" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
     </ContentPage.Resources>
 
-    <Grid Padding="20,24" RowSpacing="10" RowDefinitions="Auto,Auto,Auto,Auto,*">
+    <Grid Padding="20,24" RowSpacing="12" RowDefinitions="Auto,*,Auto">
 
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-            <Label Text="Prognoza na godziny"
-                   Style="{StaticResource TytulStrony}"
-                   VerticalOptions="Center" />
-            <!-- Ikona bieżącej pogody (weather_code -> emoji) -->
-            <Label Grid.Column="1"
-                   Text="{Binding KodPogody, Converter={StaticResource Ikona}}"
-                   FontSize="40"
-                   VerticalOptions="Center" />
-        </Grid>
+        <!-- Kręciołek i komunikat o błędzie (znikają, gdy nie są potrzebne) -->
+        <VerticalStackLayout Grid.Row="0" Spacing="6">
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               HorizontalOptions="Start" />
+            <Label Text="{Binding Komunikat}"
+                   IsVisible="{Binding MaKomunikat}"
+                   Style="{StaticResource Podpis}" />
+        </VerticalStackLayout>
 
-        <Label Grid.Row="1"
-               Text="{Binding OpisLokalizacji}"
-               Style="{StaticResource Podpis}" />
-
-        <ActivityIndicator Grid.Row="2"
-                           IsRunning="{Binding IsBusy}"
-                           IsVisible="{Binding IsBusy}"
-                           HorizontalOptions="Start" />
-
-        <Label Grid.Row="3"
-               Text="{Binding Komunikat}"
-               Style="{StaticResource Podpis}" />
-
-        <!-- Lista godzin w jednej białej karcie -->
-        <Border Grid.Row="4" Style="{StaticResource Karta}" Padding="20,8">
+        <!-- 24 godziny od najbliższej: godzina, ikona, opis, temperatura -->
+        <Border Grid.Row="1" Style="{StaticResource Karta}" Padding="20,8">
             <CollectionView ItemsSource="{Binding Godziny}">
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="vm:WierszGodzinowy">
-                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Padding="0,12,0,0">
-                            <Label Text="{Binding Godzina}"
-                                   FontSize="17"
-                                   VerticalOptions="Center" />
+                        <Grid ColumnDefinitions="54,34,*,Auto" ColumnSpacing="6" RowDefinitions="Auto,Auto" Padding="0,12,0,0">
+                            <Label Text="{Binding Godzina}" Style="{StaticResource TekstWiersza}" />
                             <Label Grid.Column="1"
-                                   Text="{Binding Temperatura, StringFormat='{0:0.#} °C'}"
-                                   FontSize="17"
-                                   FontAttributes="Bold" />
-                            <BoxView Grid.Row="1" Grid.ColumnSpan="2"
+                                   Text="{Binding KodPogody, Converter={StaticResource Ikona}}"
+                                   FontSize="22"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                            <Label Grid.Column="2"
+                                   Text="{Binding KodPogody, Converter={StaticResource Opis}}"
+                                   Style="{StaticResource OpisWiersza}" />
+                            <Label Grid.Column="3" Text="{Binding Temperatura}" Style="{StaticResource MaxTemperatura}" />
+                            <BoxView Grid.Row="1" Grid.ColumnSpan="4"
                                      Style="{StaticResource Linia}"
                                      Margin="0,12,0,0" />
                         </Grid>
@@ -58,6 +80,13 @@
                 </CollectionView.ItemTemplate>
             </CollectionView>
         </Border>
+
+        <!-- Podpis: źródło i miasto -->
+        <Label Grid.Row="2"
+               Text="{Binding Zrodlo}"
+               Style="{StaticResource Podpis}"
+               HorizontalOptions="Center"
+               HorizontalTextAlignment="Center" />
     </Grid>
 
 </ContentPage>

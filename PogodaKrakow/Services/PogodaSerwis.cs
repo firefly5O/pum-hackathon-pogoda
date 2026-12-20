@@ -28,12 +28,12 @@ public class PogodaSerwis
     // Część zapytania wspólna dla każdej lokalizacji.
     private const string Parametry =
         "&current=temperature_2m,wind_speed_10m,weather_code,precipitation,is_day" +
-        "&hourly=temperature_2m" +
-        "&forecast_days=1" +
+        "&hourly=temperature_2m,weather_code" +   // [AZ] weather_code: ikona i opis w każdej godzinie
+        "&forecast_days=2" +                      // [AZ] dwa dni, żeby wieczorem lista od najbliższej godziny miała 24 wiersze
         "&wind_speed_unit=ms" +            // m/s zamiast domyślnych km/h (progi IMGW są w m/s)
-        "&timezone=Europe/Warsaw";
+        "&timezone=auto";                 // [AZ] czas miasta, nie Warszawy (np. Kijów)
 
-    // [SZ] Adres dla wybranego miasta. Jedno zapytanie bierze current + hourly na jeden dzień.
+    // [SZ] Adres dla wybranego miasta. Jedno zapytanie bierze current + hourly na dwa dni.
     // InvariantCulture, bo na polskim telefonie 50.06 zamieniłoby się w "50,06" i adres by się zepsuł.
     private string Adres
     {
@@ -56,14 +56,5 @@ public class PogodaSerwis
         }
 
         return dane;
-    }
-
-    // [AZ] To samo zapytanie, ale dla podanych współrzędnych (najbliższe miejsce).
-    public Task<OdpowiedzPogoda?> PobierzAsync(double szerokosc, double dlugosc)
-    {
-        // InvariantCulture: na polskim telefonie 50.06 inaczej zamieni się w "50,06" i adres się zepsuje.
-        var lat = szerokosc.ToString("F4", CultureInfo.InvariantCulture);
-        var lon = dlugosc.ToString("F4", CultureInfo.InvariantCulture);
-        return _http.GetFromJsonAsync<OdpowiedzPogoda>($"v1/forecast?latitude={lat}&longitude={lon}{Parametry}");
     }
 }
