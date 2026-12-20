@@ -20,8 +20,45 @@
                  Command="{Binding OdswiezCommand}">
 
         <!-- RefreshView wymaga przewijanej zawartości, dlatego ScrollView w środku -->
-        <ScrollView>
+        <ScrollView x:Name="Przewijanie">
+
             <VerticalStackLayout Padding="20,24" Spacing="16">
+
+                <!-- [SZ] Nazwa miasta stoi dokladnie na tej samej wysokosci co na stronie
+                     "Co to znaczy": tam nad nia jest tytul strony, dlatego tutaj ten sam
+                     odstep jest wpisany jako gorny margines. Padding 12,6 daje pole
+                     dotyku 48, a jednoczesnie nie przesuwa samego napisu. -->
+                <Border BackgroundColor="Transparent" Stroke="Transparent" StrokeThickness="0"
+                        Padding="12,6" Margin="0,44,0,0"
+                        HorizontalOptions="Center">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ZmienMiastoCommand}" />
+                    </Border.GestureRecognizers>
+                    <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+
+                        <!-- [SZ] Niewidoczna kopia strzałki po lewej. Dzięki niej sama nazwa
+                             stoi dokładnie na środku ekranu, tak samo jak na stronie
+                             "Co to znaczy", a nie jest zepchnięta w lewo przez strzałkę. -->
+                        <Path Data="M 1.25 1.25 L 7 6.75 L 12.75 1.25"
+                              Stroke="Transparent" StrokeThickness="2.5"
+                              WidthRequest="14" HeightRequest="8"
+                              VerticalOptions="Center" Margin="0,2,0,0" />
+
+                        <Label Text="{Binding NazwaMiasta}" Style="{StaticResource NazwaMiasta}" />
+
+                        <!-- [SZ] Strzałka rysowana, a nie znak z czcionki: znak "⌄" stawał krzywo
+                             i był za mały. Tutaj sami ustawiamy rozmiar, grubość i kolor. -->
+                        <Path Data="M 1.25 1.25 L 7 6.75 L 12.75 1.25"
+                              Stroke="{AppThemeBinding Light={StaticResource Niebo}, Dark={StaticResource PrimaryDark}}"
+                              StrokeThickness="2.5"
+                              StrokeLineCap="Round"
+                              StrokeLineJoin="Round"
+                              WidthRequest="14" HeightRequest="8"
+                              VerticalOptions="Center" Margin="0,2,0,0" />
+                    </HorizontalStackLayout>
+                </Border>
+
+                <VerticalStackLayout Spacing="16">
 
                 <!-- [SZ] Osobny pasek, widoczny tylko bez sieci: mówi, skąd są dane.
                      Stoi nad kartą, żeby nie mieszał się z samym pomiarem. -->
@@ -32,39 +69,36 @@
                            HorizontalTextAlignment="Center" />
                 </Border>
 
-                <!-- Karta główna: miasto, temperatura, godzina pomiaru -->
-                <Border Style="{StaticResource Karta}">
+                <!-- Karta główna: ikona, opis słowami, temperatura -->
+                <Border Style="{StaticResource Karta}" Padding="20,30">
                     <VerticalStackLayout Spacing="2">
 
-                        <Label Text="Kraków" Style="{StaticResource NazwaMiasta}" />
-
-                        <!-- Temperatura: duża liczba, kolor wg progu (TextColor nadpisuje kolor ze stylu),
-                             a obok ikona pogody (konwerter KodPogodyNaIkone) -->
-                        <HorizontalStackLayout HorizontalOptions="Center" Spacing="12">
-                            <Label Text="{Binding TemperaturaTekst}"
-                                   TextColor="{Binding KolorTemperatury}"
-                                   Style="{StaticResource DuzaWartosc}" />
-                            <Label Text="{Binding KodPogody, Converter={StaticResource Ikona}}"
-                                   FontSize="48"
-                                   VerticalOptions="Center" />
-                        </HorizontalStackLayout>
+                        <!-- [SZ] Ikona nad liczba, zeby temperatura stala dokladnie na srodku karty.
+                             Obok liczby przesuwala ja w lewo. -->
+                        <Label Text="{Binding KodPogody, Converter={StaticResource Ikona}}"
+                               FontSize="44"
+                               HorizontalOptions="Center" />
 
                         <!-- Opis pogody słowami (konwerter KodPogodyNaOpis) -->
                         <Label Text="{Binding KodPogody, Converter={StaticResource KodPogodyNaOpis}}"
                                Style="{StaticResource Podpis}"
-                               HorizontalOptions="Center" />
-
-                        <Label Text="{Binding CzasPomiaru}"
-                               Style="{StaticResource Podpis}"
+                               FontSize="16"
                                HorizontalOptions="Center"
                                Margin="0,6,0,0" />
+
+                        <!-- Temperatura: duża liczba, kolor wg progu (TextColor nadpisuje kolor ze stylu) -->
+                        <Label Text="{Binding TemperaturaTekst}"
+                               TextColor="{Binding KolorTemperatury}"
+                               Style="{StaticResource DuzaWartosc}"
+                               Margin="0,4,0,0" />
                     </VerticalStackLayout>
                 </Border>
 
                 <!-- Karta z pozostałymi danymi: wiatr i opady obok siebie -->
-                <Border Style="{StaticResource Karta}">
+                <Border Style="{StaticResource Karta}" Padding="20,16">
                     <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="12">
 
+                        <!-- [SZ] Obie polowki karty w tym samym stylu: etykieta nad wartoscia. -->
                         <VerticalStackLayout Grid.Column="0" Spacing="4" VerticalOptions="Center">
                             <Label Text="Wiatr" Style="{StaticResource EtykietaDanej}" />
                             <!-- Wiatr: kolor wg progu -->
@@ -75,25 +109,25 @@
 
                         <BoxView Grid.Column="1"
                                  WidthRequest="1"
-                                 HeightRequest="40"
+                                 HeightRequest="48"
                                  Style="{StaticResource Linia}" />
 
-                        <!-- OpadyTekst zawiera już własny podpis ("Opady: ..."), dlatego bez etykiety -->
                         <VerticalStackLayout Grid.Column="2" Spacing="4" VerticalOptions="Center">
+                            <Label Text="Opady" Style="{StaticResource EtykietaDanej}" />
                             <Label Text="{Binding OpadyTekst}"
-                                   Style="{StaticResource WartoscDanej}"
-                                   FontSize="16" />
+                                   Style="{StaticResource WartoscDanej}" />
                         </VerticalStackLayout>
                     </Grid>
                 </Border>
 
-                <!-- Kręciołek nad przyciskiem, jak wcześniej. Ma stałą wysokość, więc przycisk
+                <!-- Kręciołek nad przyciskiem. Ma stałą wysokość, więc przycisk
                      nie podskakuje, gdy zaczyna się pobieranie. -->
-                <VerticalStackLayout Spacing="6">
+                <VerticalStackLayout Spacing="0">
 
                     <ActivityIndicator IsRunning="{Binding IsBusy}"
                                        HeightRequest="24"
-                                       HorizontalOptions="Center" />
+                                       HorizontalOptions="Center"
+                                       Margin="0,0,0,12" />
 
                     <!-- Przycisk sam się wyłącza, gdy CanExecute = false (IsBusy) -->
                     <Button Text="Odśwież"
@@ -101,12 +135,29 @@
                             Style="{StaticResource PrzyciskGlowny}"
                             HorizontalOptions="Center"
                             WidthRequest="220" />
+
+                    <!-- [SZ] Drugi przycisk, mniej ważny, dlatego sam kontur -->
+                    <Button Text="Zobacz prognozę"
+                            Command="{Binding PokazPrognozeCommand}"
+                            Style="{StaticResource PrzyciskKonturowy}"
+                            HorizontalOptions="Center"
+                            WidthRequest="220"
+                            Margin="0,14,0,0" />
                 </VerticalStackLayout>
 
-                <Label Text="Dane: Open-Meteo. Pomiar dla centrum Krakowa."
-                       Style="{StaticResource Podpis}"
-                       HorizontalOptions="Center" />
+                <!-- [SZ] Godzina pomiaru i źródło danych na dole, małym szarym tekstem -->
+                <Label Style="{StaticResource Podpis}"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center">
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="{Binding CzasPomiaru}" />
+                            <Span Text=" · Dane: Open-Meteo" />
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
 
+            </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
     </RefreshView>
