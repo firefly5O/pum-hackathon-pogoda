@@ -98,7 +98,7 @@
 
         <!-- 24 godziny od najbliższej: godzina, ikona, opis, temperatura -->
         <Border Grid.Row="2" Style="{StaticResource Karta}" Padding="20,8"
-                IsVisible="{Binding PokazGodziny}">
+                IsVisible="{Binding PokazKarteGodzin}">
             <CollectionView ItemsSource="{Binding Godziny}">
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="vm:WierszGodzinowy">
@@ -130,7 +130,7 @@
              karta kończy się na ostatnim dniu i nie ciągnie się pustym polem do dołu ekranu. -->
         <Border Grid.Row="2" Style="{StaticResource Karta}" Padding="20,8"
                 VerticalOptions="Start"
-                IsVisible="{Binding PokazDni}">
+                IsVisible="{Binding PokazKarteDni}">
             <VerticalStackLayout BindableLayout.ItemsSource="{Binding Dni}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="vm:WierszDnia">

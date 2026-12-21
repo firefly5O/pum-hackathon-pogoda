@@ -30,17 +30,26 @@ public partial class PrognozaViewModel : ObservableObject
     }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PokazKarteGodzin))]
     private List<WierszGodzinowy> _godziny = new();
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PokazKarteDni))]
     private List<WierszDnia> _dni = new();
 
     // Przełącznik Godziny | Dni. Domyślnie widać godziny (strona ustawia to przy każdym wejściu).
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PokazGodziny))]
+    [NotifyPropertyChangedFor(nameof(PokazKarteGodzin))]
+    [NotifyPropertyChangedFor(nameof(PokazKarteDni))]
     private bool _pokazDni;
 
     public bool PokazGodziny => !PokazDni;
+
+    // [SZ] Pusta biała karta bez sieci wyglądała jak błąd - karta pojawia się dopiero z danymi.
+    public bool PokazKarteGodzin => PokazGodziny && Godziny.Count > 0;
+
+    public bool PokazKarteDni => PokazDni && Dni.Count > 0;
 
     [RelayCommand]
     private void WybierzGodziny() => PokazDni = false;
